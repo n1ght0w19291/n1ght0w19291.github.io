@@ -134,7 +134,8 @@
   counter-increment: chapter;
 }
 
-.about-page .about-section > h2::before {
+/* .about-content raises this above .article-prose[data-unnumbered] h2::before (same specificity otherwise), which hides the number. */
+.about-page .about-content .about-section > h2::before {
   content: counter(chapter, decimal-leading-zero);
   margin: 0;
   color: var(--about-accent);
@@ -150,7 +151,8 @@
   margin-bottom: 0;
 }
 
-.about-section h3 {
+/* .about-page raises this above .article-prose h3, which would otherwise push row labels down by its 1.6em top margin. */
+.about-page .about-section h3 {
   margin: 0;
   color: var(--about-ink);
   font-size: var(--text-base);
