@@ -2,6 +2,7 @@
  * Migration task A: sample posts removed, tags reorganised, old avatar in place.
  * Walks src/content/blog recursively (tags.test.ts only checks the top level).
  */
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -45,6 +46,17 @@ function readPosts(): Post[] {
 }
 
 const posts = readPosts();
+
+/** Posts git ignores (private drafts) exist locally but never reach CI. */
+function isGitIgnored(rel: string): boolean {
+  try {
+    execFileSync('git', ['check-ignore', '-q', join(blogDir, rel)], { cwd: root, stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+const publishedPosts = posts.filter((p) => !isGitIgnored(p.rel));
 const allowed: readonly string[] = [...ALLOWED_TAGS.tech, ...ALLOWED_TAGS.topic];
 const categories = ARCHIVE_THEMES.flatMap((t) => t.categories ?? []);
 
@@ -112,8 +124,8 @@ describe('sample posts removed', () => {
     expect(left.map((p) => p.rel)).toEqual([]);
   });
 
-  it('all 78 migrated posts are still there', () => {
-    expect(posts.length).toBe(78);
+  it('all 77 migrated posts are still there', () => {
+    expect(publishedPosts.length).toBe(77);
   });
 
   it('sample-only tags, categories and series are gone from the config', () => {
