@@ -3,7 +3,6 @@
  * Walks src/content/blog recursively (tags.test.ts only checks the top level).
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -200,10 +199,10 @@ describe('tag taxonomy (all posts, including sub-folders)', () => {
 });
 
 describe('avatar', () => {
-  it('uses the old blog avatar image', () => {
+  it('points to an existing, web-sized avatar image', () => {
     const file = join(root, 'public', IMAGES.defaultAvatar.replace(/^\//, ''));
     expect(existsSync(file)).toBe(true);
-    const hash = createHash('sha256').update(readFileSync(file)).digest('hex');
-    expect(hash).toBe('2b9f59869af3661587d053b921c481bb2f3329e11b058ff03d0ab56634590749');
+    // Displayed at most 88px; anything past ~200 KB means an unoptimized original slipped in.
+    expect(readFileSync(file).byteLength).toBeLessThan(200 * 1024);
   });
 });

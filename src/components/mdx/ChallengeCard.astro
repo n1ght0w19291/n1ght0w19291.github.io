@@ -1,5 +1,5 @@
 ---
-import GithubSlugger from 'github-slugger';
+import { slug as githubSlug } from 'github-slugger';
 interface Challenge {
   name: string;
   category: string;
@@ -125,11 +125,22 @@ function getCategoryStyle(cat: string): {
     : { hue: 0, chroma: 0, label: cat };
 }
 
-// Astro builds heading ids with github-slugger; one instance per card so repeated
-// challenge names get the same -1, -2 suffixes as repeated headings on the page.
-const slugger = new GithubSlugger();
-function toSlug(name: string): string {
-  return slugger.slug(name);
+// Astro builds heading ids with github-slugger. The card cannot see the page's other
+// headings, so it links to the base slug only; the -1, -2 suffixes depend on every
+// heading in document order. Repeated names therefore need an explicit `anchor`.
+// test:dist (challenge-card.test.ts) checks every link against the rendered ids.
+const seenSlugs = new Map<string, string>();
+for (const c of challenges) {
+  if (c.anchor) continue;
+  const base = githubSlug(c.name);
+  const other = seenSlugs.get(base);
+  if (other !== undefined) {
+    throw new Error(
+      `ChallengeCard "${event}": "${other}" and "${c.name}" both link to #${base}. ` +
+        'Set `anchor` on the repeated challenge to its heading id (e.g. "' + base + '-1").',
+    );
+  }
+  seenSlugs.set(base, c.name);
 }
 
 const knownOrder = [
@@ -208,7 +219,7 @@ const grouped = orderedCategories.map(cat => ({
           <!-- challenge rows -->
           <ul class="py-1">
             {items.map(c => {
-              const slug = c.anchor ?? toSlug(c.name);
+              const slug = c.anchor ?? githubSlug(c.name);
               return (
                 <li class="flex items-center gap-3 px-6 py-1.5">
                   <span
@@ -217,6 +228,7 @@ const grouped = orderedCategories.map(cat => ({
                   />
                   <a
                     href={`#${slug}`}
+                    data-challenge-link={c.anchor ? 'anchor' : 'name'}
                     class="no-styling flex-1 min-w-0 truncate text-sm leading-snug text-accent underline decoration-dashed decoration-1 underline-offset-4"
                   >
                     {c.difficulty && (
