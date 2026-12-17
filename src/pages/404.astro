@@ -1,25 +1,154 @@
 ---
+/**
+ * Not-found page. Built only from the parts the list pages already use: the home hero's grid
+ * pattern for the banner, PillButton for actions, FeedHeader + PostRow for the recent list,
+ * and the home right rail.
+ */
 import Layout from '../layouts/Layout.astro';
 import NavRail from '../components/rail/NavRail.astro';
+import HomeRightRail from '../components/rail/HomeRightRail.astro';
+import FeedHeader from '../components/home/FeedHeader.astro';
+import PostRow from '../components/post-list/PostRow.astro';
+import PillButton from '../components/ui/PillButton.astro';
+import { getTopLevelPosts } from '../lib/posts';
+import { UI } from '../config/ui';
+
+const latest = (await getTopLevelPosts()).slice(0, 3);
 ---
 
-<Layout variant="list" title="Page not found">
+<Layout variant="home" title="Page not found">
   <NavRail slot="left" />
-  <article class="px-4 pb-14 lg:px-12">
-    <div class="mx-auto max-w-measure pt-12 lg:pt-24">
-      <p class="m-0 font-mono text-sm text-accent">404</p>
-      <h1 class="m-0 mt-2 text-3xl font-bold leading-tight tracking-tight text-fg">Page not found</h1>
-      <p class="m-0 mt-4 text-prose leading-relaxed text-fg-body">
-        The page you are looking for does not exist or has moved.
+
+  <header class="nf-hero">
+    <div class="nf-pattern" aria-hidden="true"></div>
+    <span class="nf-ghost" aria-hidden="true">404</span>
+    <div class="nf-copy">
+      <p class="m-0 text-sm font-semibold tabular-nums tracking-wide text-accent">Error 404</p>
+      <h1 class="nf-title">Page not found</h1>
+    </div>
+  </header>
+
+  <div class="px-4 pb-6 lg:px-10 wide:px-12">
+    <div class="max-w-measure pt-7 lg:pt-9">
+      <p class="m-0 text-prose leading-relaxed text-fg-body">
+        <span class="nf-path hidden">There’s nothing at <code class="rounded-sm bg-bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-fg" data-nf-path></code>. </span>The
+        link may be broken, or the post may have moved. Try searching for it, or pick up from somewhere below.
       </p>
-      <div class="mt-8 flex flex-wrap gap-2">
-        <a href="/" class="inline-flex h-9 items-center rounded-full bg-bg-muted px-4 text-sm text-fg hover:text-accent">
-          Back to home
-        </a>
-        <a href="/archive/" class="inline-flex h-9 items-center rounded-full bg-bg-muted px-4 text-sm text-fg hover:text-accent">
-          Browse the archive
-        </a>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <PillButton href="/" label="Back to home" />
+        <PillButton label="Search posts" icon="search" data-nf-search />
       </div>
     </div>
-  </article>
+
+    {
+      latest.length > 0 && (
+        <section aria-label={UI.home.latest} class="mt-6">
+          <FeedHeader title={UI.home.latest} moreHref="/archive/" moreLabel={UI.home.allPosts} />
+          <div class="divide-y divide-line-muted">
+            {latest.map((post) => <PostRow post={post} />)}
+          </div>
+        </section>
+      )
+    }
+  </div>
+
+  <HomeRightRail slot="right" />
 </Layout>
+
+<style>
+  /* Same band as the home hero without art: hairline grid fading in from the left, accent glow on the right. */
+  .nf-hero {
+    position: relative;
+    overflow: hidden;
+    height: clamp(200px, 30vw, 280px);
+    background: var(--color-bg-subtle);
+    border-bottom: 1px solid var(--color-border-muted);
+  }
+  .nf-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(60% 120% at 85% 20%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),
+      linear-gradient(var(--color-border-muted) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-border-muted) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      32px 32px,
+      32px 32px;
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+  /* Oversized numerals sitting on the grid, tinted with the accent so they read as part of the glow. */
+  .nf-ghost {
+    position: absolute;
+    right: var(--space-4);
+    bottom: -0.16em;
+    font-size: clamp(6rem, 4rem + 9vw, 12rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    user-select: none;
+  }
+  .nf-copy {
+    position: absolute;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-4);
+  }
+  .nf-title {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-display);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-fg-default);
+  }
+  .nf-path code {
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 1024px) {
+    .nf-hero {
+      height: clamp(240px, 18vw, 420px);
+    }
+    .nf-copy {
+      left: var(--space-10);
+      bottom: var(--space-8);
+    }
+    .nf-ghost {
+      right: var(--space-10);
+    }
+  }
+  @media (min-width: 1440px) {
+    .nf-copy {
+      left: var(--space-12);
+    }
+    .nf-ghost {
+      right: var(--space-12);
+    }
+  }
+</style>
+
+<script>
+  type SwupLike = { hooks: { on: (hook: string, handler: () => void) => void } };
+
+  function initNotFound(): void {
+    const code = document.querySelector<HTMLElement>('[data-nf-path]');
+    if (code) {
+      let path = location.pathname;
+      try {
+        path = decodeURI(path);
+      } catch {
+        /* keep the raw path */
+      }
+      code.textContent = path;
+      code.closest('.nf-path')?.classList.remove('hidden');
+    }
+    document.querySelector('[data-nf-search]')?.addEventListener('click', () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, metaKey: true, bubbles: true }));
+    });
+  }
+
+  initNotFound();
+  (window as unknown as { swup?: SwupLike }).swup?.hooks.on('page:view', initNotFound);
+</script>
