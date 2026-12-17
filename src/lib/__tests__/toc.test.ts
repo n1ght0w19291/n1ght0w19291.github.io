@@ -5,8 +5,8 @@ describe('buildChapters', () => {
   it('nests h3 under the preceding h2 and numbers h2 from 1', () => {
     const chapters = buildChapters([
       { depth: 3, slug: 'orphan', text: 'Orphan' },
-      { depth: 2, slug: 'a', text: 'A#' },
-      { depth: 3, slug: 'a1', text: 'A1 #' },
+      { depth: 2, slug: 'a', text: 'A' },
+      { depth: 3, slug: 'a1', text: ' A1 ' },
       { depth: 4, slug: 'deep', text: 'Deep' },
       { depth: 2, slug: 'b', text: 'B' },
     ]);
@@ -14,6 +14,15 @@ describe('buildChapters', () => {
       { no: 1, slug: 'a', text: 'A', children: [{ slug: 'a1', text: 'A1' }] },
       { no: 2, slug: 'b', text: 'B', children: [] },
     ]);
+  });
+
+  it('keeps a trailing "#" that is part of the heading', () => {
+    const chapters = buildChapters([
+      { depth: 2, slug: 'reversing-c', text: 'Reversing C#' },
+      { depth: 3, slug: 'f', text: 'F#' },
+    ]);
+    expect(chapters[0].text).toBe('Reversing C#');
+    expect(chapters[0].children[0].text).toBe('F#');
   });
 
   it('handles 0, 1 and 6 chapters', () => {

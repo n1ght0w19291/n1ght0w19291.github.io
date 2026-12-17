@@ -129,26 +129,3 @@ const latest = (await getTopLevelPosts()).slice(0, 3);
   }
 </style>
 
-<script>
-  type SwupLike = { hooks: { on: (hook: string, handler: () => void) => void } };
-
-  function initNotFound(): void {
-    const code = document.querySelector<HTMLElement>('[data-nf-path]');
-    if (code) {
-      let path = location.pathname;
-      try {
-        path = decodeURI(path);
-      } catch {
-        /* keep the raw path */
-      }
-      code.textContent = path;
-      code.closest('.nf-path')?.classList.remove('hidden');
-    }
-    document.querySelector('[data-nf-search]')?.addEventListener('click', () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, metaKey: true, bubbles: true }));
-    });
-  }
-
-  initNotFound();
-  (window as unknown as { swup?: SwupLike }).swup?.hooks.on('page:view', initNotFound);
-</script>

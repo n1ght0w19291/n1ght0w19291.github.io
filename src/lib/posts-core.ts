@@ -122,7 +122,15 @@ export function parentPost<P extends Pick<Post, 'slug' | 'title' | 'url' | 'entr
   return all.find((candidate) => candidate.slug.toLowerCase() === parentId.toLowerCase());
 }
 
-/** Child neighbours, in publish-date ascending order with id as the stable tie-breaker. */
+/**
+ * Child order shared by ChildList, SeriesRail and SiblingNav: publish date ascending,
+ * URL as the tie-breaker for children published at the same moment.
+ */
+export function compareChildren(a: Pick<Post, 'pubDate' | 'url'>, b: Pick<Post, 'pubDate' | 'url'>): number {
+  return a.pubDate.valueOf() - b.pubDate.valueOf() || a.url.localeCompare(b.url);
+}
+
+/** Child neighbours, in the same order as compareChildren. */
 export function siblingPosts<P extends Pick<Post, 'slug' | 'pubDate' | 'title' | 'url' | 'entry'>>(
   post: P,
   all: P[],
@@ -131,7 +139,7 @@ export function siblingPosts<P extends Pick<Post, 'slug' | 'pubDate' | 'title' |
   if (!parentId) return {};
   const siblings = all
     .filter((candidate) => (candidate.entry as PostSource).data.parentPost?.toLowerCase() === parentId.toLowerCase())
-    .sort((a, b) => a.pubDate.valueOf() - b.pubDate.valueOf() || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+    .sort(compareChildren);
   const index = siblings.findIndex((candidate) => candidate.slug === post.slug);
   if (index < 0) return {};
   return { previous: siblings[index - 1], next: siblings[index + 1] };

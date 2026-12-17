@@ -11,6 +11,7 @@ import { initArchive } from './archive';
 import { initRandomPosts } from './random-posts';
 import { initSpoilers } from './spoiler';
 import { initBackToTop } from './back-to-top';
+import { initNotFound } from './not-found';
 
 type SwupLike = {
   hooks: { before: (hook: string, handler: () => void) => void; on: (hook: string, handler: () => void) => void };
@@ -24,6 +25,7 @@ function initPage(): void {
   initArchive();
   initSpoilers();
   initBackToTop();
+  initNotFound();
   initPhotoSwipe();
 }
 

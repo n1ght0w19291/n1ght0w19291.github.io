@@ -8,7 +8,7 @@
 import DraftBadge from '../ui/DraftBadge.astro';
 import { UI } from '../../config/ui';
 import { padChapter } from '../../lib/toc';
-import type { Post } from '../../lib/posts';
+import { compareChildren, type Post } from '../../lib/posts';
 
 interface Props {
   posts: Post[];
@@ -16,9 +16,7 @@ interface Props {
 }
 
 const { posts, parentId } = Astro.props;
-const children = [...posts].sort(
-  (a, b) => a.pubDate.valueOf() - b.pubDate.valueOf() || a.url.localeCompare(b.url)
-);
+const children = [...posts].sort(compareChildren);
 const totalMinutes = children.reduce((sum, p) => sum + p.readingMinutes, 0);
 const VISIBLE_TOPICS = 3;
 ---

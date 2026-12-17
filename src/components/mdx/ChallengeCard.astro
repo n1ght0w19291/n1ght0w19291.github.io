@@ -1,4 +1,5 @@
 ---
+import GithubSlugger from 'github-slugger';
 interface Challenge {
   name: string;
   category: string;
@@ -124,16 +125,11 @@ function getCategoryStyle(cat: string): {
     : { hue: 0, chroma: 0, label: cat };
 }
 
+// Astro builds heading ids with github-slugger; one instance per card so repeated
+// challenge names get the same -1, -2 suffixes as repeated headings on the page.
+const slugger = new GithubSlugger();
 function toSlug(name: string): string {
-  return name
-    .toLowerCase()
-    // Match the GitHub-style heading slugs Astro generates: punctuation is
-    // removed, underscores are preserved, and whitespace becomes hyphens.
-    .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return slugger.slug(name);
 }
 
 const knownOrder = [

@@ -6,6 +6,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { SITE_SERIES } from '../config/site';
 import {
   categoryHref,
+  compareChildren,
   countBy,
   countByYear,
   pickSeries,
@@ -23,7 +24,7 @@ import {
 
 export type Post = CorePost<CollectionEntry<'blog'>>;
 export type { Count, Series };
-export { categoryHref, tagHref };
+export { categoryHref, compareChildren, tagHref };
 
 let cache: Promise<Post[]> | undefined;
 
@@ -78,11 +79,11 @@ export async function getPostBySlug(slug: string): Promise<Post | undefined> {
   return (await getSortedPosts()).find((p) => p.slug.toLowerCase() === slug.toLowerCase());
 }
 
-/** Published children of a parent, oldest first with id as the tie-breaker. */
+/** Published children of a parent, in compareChildren order. */
 export async function getChildrenPosts(parentId: string): Promise<Post[]> {
   return (await getSortedPosts())
     .filter((post) => post.entry.data.parentPost?.toLowerCase() === parentId.toLowerCase())
-    .sort((a, b) => a.pubDate.valueOf() - b.pubDate.valueOf() || a.url.localeCompare(b.url));
+    .sort(compareChildren);
 }
 
 /** Parent post for a child post, resolved from published entries only. */

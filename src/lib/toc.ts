@@ -16,9 +16,12 @@ export interface Chapter {
   children: { slug: string; text: string }[];
 }
 
-/** rehype-autolink-headings appends "#" to heading text. */
+/**
+ * Astro's heading text is the heading's own text: the autolink icon is drawn by CSS
+ * (.icon-link::after), so a trailing "#" is real content ("C#") and must be kept.
+ */
 function cleanText(text: string): string {
-  return text.replace(/\s*#+\s*$/, '').trim();
+  return text.trim();
 }
 
 export function buildChapters(headings: HeadingLike[]): Chapter[] {
