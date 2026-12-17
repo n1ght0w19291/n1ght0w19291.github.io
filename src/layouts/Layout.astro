@@ -1,732 +1,101 @@
 ---
-import { Font } from "astro:assets";
-import { ClientRouter } from "astro:transitions";
-import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
-import { SITE } from "@/config";
-import SearchModal from "@/components/SearchModal.astro";
-import "@/styles/global.css";
+/**
+ * App layout: sticky header, flush rails separated by lines, footer.
+ * Pages fill the `left`, default (center) and `right` slots.
+ */
+import BaseHead, { type ArticleMeta, type HeroPreload } from '../components/BaseHead.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import MobileMenu from '../components/layout/MobileMenu.astro';
+import type { NavKey, RailLeft, RailRight } from '../components/layout/nav';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../config/site';
+import { UI } from '../config/ui';
+import { resolveLocale } from '../lib/utils/locale';
+import '../styles/tailwind.css';
+import '../styles/tokens/index.css';
+import '../styles/global.css';
+import '../styles/shell.css';
+import '../styles/transition.css';
+import '../styles/photoswipe.css';
 
-type Props = {
+export interface Props {
   title?: string;
-  author?: string;
-  profile?: string;
   description?: string;
-  ogImage?: string;
-  canonicalURL?: string;
-  robots?: string;
-  pubDatetime?: Date;
-  modDatetime?: Date | null;
-  scrollSmooth?: boolean;
-};
+  image?: string;
+  /** home/list: left rail from 1024px, right rail beside it from 1440px. post: left rail from 1440px, chapter TOC on the right. */
+  variant?: 'home' | 'post' | 'list';
+  current?: NavKey;
+  /** Image to preload (the home hero). */
+  preloadImage?: { light: HeroPreload; dark: HeroPreload };
+  /** Post pages only: article metadata for OG tags and JSON-LD. */
+  article?: ArticleMeta;
+  lang?: string;
+}
 
 const {
-  title = SITE.title,
-  author = SITE.author,
-  profile = SITE.profile,
-  description = SITE.desc,
-  ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
-  canonicalURL: canonicalURLProp,
-  robots,
-  pubDatetime,
-  modDatetime,
-  scrollSmooth = false,
+  title,
+  description,
+  image,
+  variant = 'list',
+  current,
+  preloadImage,
+  article,
+  lang,
 } = Astro.props;
+const pageLang = resolveLocale(lang).lang;
 
-// Always build canonical from SITE.website (production URL), never localhost.
-// Normalize trailing slash: always include it for consistency.
-const rawPath = Astro.url.pathname.replace(/\/$/, "");
-const canonicalURL =
-  canonicalURLProp ??
-  new URL(rawPath === "" ? "/" : `${rawPath}/`, SITE.website);
-
-const socialImageURL = new URL(ogImage, Astro.url);
-
-// Whether this page is a blog post (has a publish date)
-const isArticle = Boolean(pubDatetime);
-
-const structuredData = isArticle
-  ? {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      mainEntityOfPage: {
-        "@type": "WebPage",
-        "@id": canonicalURL.toString(),
-      },
-      headline: title,
-      description,
-      image: socialImageURL.toString(),
-      url: canonicalURL.toString(),
-      datePublished: pubDatetime!.toISOString(),
-      ...(modDatetime && { dateModified: modDatetime.toISOString() }),
-      author: [
-        {
-          "@type": "Person",
-          name: author,
-          ...(profile && { url: profile }),
-        },
-      ],
-      publisher: {
-        "@type": "Person",
-        name: author,
-        ...(profile && { url: profile }),
-      },
-    }
-  : null;
-
-const showCursorGlow = SITE.backdropEffects.cursorGlow;
-const showGrain = SITE.backdropEffects.grain;
+const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+const hasLeft = Astro.slots.has('left');
+const hasRight = Astro.slots.has('right');
+const left: RailLeft = !hasLeft ? 'none' : variant === 'post' ? 'wide' : 'lg';
+const right: RailRight = !hasRight ? 'none' : variant === 'post' ? 'toc' : 'rail';
 ---
 
-<!doctype html>
-<html
-  dir={SITE.dir}
-  lang={`${SITE.lang ?? "en"}`}
-  class={`${scrollSmooth ? "scroll-smooth" : ""}`}
->
+<html lang={pageLang}>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/favicon-32x32.png?v=2"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/favicon-16x16.png?v=2"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="/apple-touch-icon.png?v=2"
-    />
-    <link rel="manifest" href="/site.webmanifest?v=2" />
-    <link rel="canonical" href={canonicalURL} />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#fbf7f1" />
-
-    <!-- Load Fonts -->
-    <!-- Only preload the primary body font. Others load async to avoid bandwidth contention. -->
-    <Font
-      cssVariable="--font-wotfard"
-      preload={[{ subset: "latin", weight: 400, style: "normal" }]}
-    />
-    <Font cssVariable="--font-gsr" />
-    <Font cssVariable="--font-firacode" />
-    <Font cssVariable="--font-cascadia-code" />
-
-    <!-- General Meta Tags -->
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="author" content={author} />
-    {robots && <meta name="robots" content={robots} />}
-    <link rel="sitemap" href="/sitemap-index.xml" />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:site_name" content={SITE.title} />
-    <meta property="og:type" content={isArticle ? "article" : "website"} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={socialImageURL} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-
-    <!-- Article Published/Modified time -->
-    {pubDatetime && (
-      <meta
-        property="article:published_time"
-        content={pubDatetime.toISOString()}
-      />
-    )}
-    {modDatetime && (
-      <meta
-        property="article:modified_time"
-        content={modDatetime.toISOString()}
-      />
-    )}
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={canonicalURL} />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImageURL} />
-    <meta name="twitter:creator" content={SITE.author} />
-
-    <!-- Google JSON-LD Structured data (only on blog posts) -->
-    {pubDatetime && (
-      <script
-        type="application/ld+json"
-        is:inline
-        set:html={JSON.stringify(structuredData)}
-      ></script>
-    )}
-
-    <!-- Enable RSS feed auto-discovery  -->
-    <!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery -->
-    {import.meta.env.PUBLIC_ENABLE_RSS === "true" && (
-      <link
-        rel="alternate"
-        type="application/rss+xml"
-        title={SITE.title}
-        href={new URL("rss.xml", Astro.site)}
-      />
-    )}
-
-    {
-      // If PUBLIC_GOOGLE_SITE_VERIFICATION is set in the environment variable,
-      // include google-site-verification tag in the heading
-      // Learn more: https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag
-      PUBLIC_GOOGLE_SITE_VERIFICATION && (
-        <meta
-          name="google-site-verification"
-          content={PUBLIC_GOOGLE_SITE_VERIFICATION}
-        />
-      )
-    }
-
-    <ClientRouter />
-
-    <!-- Minimal inline script to prevent FOUC - sets theme immediately -->
     <script is:inline>
       (function () {
-        const initialColorScheme = ""; // "light" | "dark"
-        const currentTheme = localStorage.getItem("theme");
-
-        function getPreferTheme() {
-          if (currentTheme) return currentTheme;
-          if (initialColorScheme) return initialColorScheme;
-          return window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-        }
-
-        const themeValue = getPreferTheme();
-
-        // Set theme immediately to prevent flash
-        document.firstElementChild?.setAttribute("data-theme", themeValue);
-
-        // Export minimal API for external script
-        window.theme = {
-          themeValue: themeValue,
-          getTheme: () => window.theme.themeValue,
-          setTheme: val => {
-            window.theme.themeValue = val;
-          },
-        };
+        var param = new URLSearchParams(location.search).get('theme');
+        var stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        var theme =
+          param === 'dark' || param === 'light'
+            ? param
+            : stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        window.__theme = theme;
       })();
     </script>
+    <BaseHead title={pageTitle} description={description ?? SITE_DESCRIPTION} image={image} preloadImage={preloadImage} article={article} lang={lang} />
   </head>
   <body>
-    <div
-      id="route-loading"
-      class="route-loading"
-      role="status"
-      aria-label="Loading page"
-      aria-hidden="true"
-      transition:persist
-    >
-      <div class="route-loading-progress" aria-hidden="true"></div>
-      <div class="route-loading-grid" aria-hidden="true"></div>
-      <div
-        class="route-loading-glow route-loading-glow-one"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="route-loading-glow route-loading-glow-two"
-        aria-hidden="true"
-      ></div>
-
-      <div class="route-loading-shell">
-        <div class="route-loading-header">
-          <span class="route-loading-kicker">
-            <span class="route-loading-status-dot diffusing-indicator" aria-hidden="true"></span>
-            NAVIGATION SYSTEM
-          </span>
-          <span class="route-loading-code" aria-hidden="true">
-            0x01
-          </span>
-        </div>
-
-        <div class="route-loading-brand">
-          <div class="route-loading-mark" aria-hidden="true">
-            <span class="route-loading-mark-ring"></span>
-            <span class="route-loading-mark-core"></span>
-          </div>
-          <div class="route-loading-copy">
-            <strong>{SITE.title}</strong>
-            <span>
-              Preparing next page<span class="route-loading-dots">...</span>
-            </span>
-          </div>
-        </div>
-
-        <div class="route-loading-track" aria-hidden="true">
-          <span></span>
-        </div>
-
-        <div class="route-loading-footer">
-          <span>ROUTE TRANSITION</span>
-          <span>PLEASE WAIT</span>
-        </div>
-      </div>
+    <a class="skip-link" href="#main">{UI.skipToContent}</a>
+    <div id="swup-header" class="sticky top-0 z-header">
+      <SiteHeader left={left} right={right} current={current} />
+      <MobileMenu current={current} />
     </div>
-
-    <!-- Global decorative backdrop (grid, glow, cursor glow, noise) -->
-    <div
-      class="site-backdrop pointer-events-none"
-      aria-hidden="true"
-      transition:persist
-    >
-      <div class="site-grid"></div>
-      {showCursorGlow && <div class="site-cursor-glow"></div>}
-      {showGrain && <div class="site-grain"></div>}
+    <div id="swup-shell" class="shell" data-left={left} data-right={right}>
+      {
+        hasLeft && (
+          <aside class="shell-left" aria-label={UI.nav.leftRail}>
+            <slot name="left" />
+          </aside>
+        )
+      }
+      <main id="main" class="shell-center transition-swup-fade">
+        <slot />
+      </main>
+      {
+        hasRight && (
+          <aside class="shell-right" aria-label={right === 'toc' ? UI.post.toc : UI.nav.rightRail}>
+            <slot name="right" />
+          </aside>
+        )
+      }
     </div>
-
-    <slot />
-
-    <SearchModal />
-
-    <!-- Load full theme logic -->
-    <script src="../scripts/theme.ts"></script>
+    <SiteFooter />
+    <script>
+      import '../scripts/main';
+    </script>
   </body>
 </html>
-
-<style>
-  .site-backdrop {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    z-index: 0;
-    mask-image: linear-gradient(
-      to bottom,
-      black 0%,
-      black 40%,
-      rgba(0, 0, 0, 0.3) 70%,
-      transparent 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      black 0%,
-      black 40%,
-      rgba(0, 0, 0, 0.3) 70%,
-      transparent 100%
-    );
-  }
-
-  .route-loading {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    isolation: isolate;
-    background:
-      radial-gradient(
-        circle at 50% 35%,
-        color-mix(in srgb, var(--accent) 9%, transparent),
-        transparent 34%
-      ),
-      color-mix(in srgb, var(--background) 94%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity 160ms ease,
-      visibility 160ms ease;
-  }
-
-  .route-loading.is-loading {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  .route-loading-grid {
-    position: absolute;
-    inset: -25%;
-    z-index: -2;
-    background-image:
-      linear-gradient(
-        color-mix(in srgb, var(--accent) 12%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--accent) 12%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 54px 54px;
-    mask-image: radial-gradient(ellipse at center, black 0%, transparent 68%);
-    opacity: 0.32;
-    transform: perspective(500px) rotateX(58deg) translateY(18%);
-  }
-
-  .route-loading-glow {
-    position: absolute;
-    z-index: -1;
-    width: 22rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 13%, transparent);
-    filter: blur(70px);
-    opacity: 0.65;
-    pointer-events: none;
-  }
-
-  .route-loading-glow-one {
-    top: 12%;
-    left: 18%;
-  }
-
-  .route-loading-glow-two {
-    right: 14%;
-    bottom: 8%;
-    background: color-mix(
-      in srgb,
-      var(--highlight, var(--accent)) 11%,
-      transparent
-    );
-  }
-
-  .route-loading-progress {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 28%;
-    height: 3px;
-    transform-origin: left center;
-    z-index: 3;
-    background: linear-gradient(
-      90deg,
-      var(--accent),
-      var(--highlight, var(--accent))
-    );
-    box-shadow:
-      0 0 12px color-mix(in srgb, var(--accent) 70%, transparent),
-      0 0 28px color-mix(in srgb, var(--accent) 30%, transparent);
-  }
-
-  .route-loading.is-loading .route-loading-progress {
-    animation: route-loading-progress 1.25s cubic-bezier(0.4, 0, 0.2, 1)
-      infinite;
-  }
-
-  .route-loading-shell {
-    position: relative;
-    width: min(88vw, 420px);
-    border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-    border-radius: 1.35rem;
-    padding: 1.25rem;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--background) 96%, transparent),
-      color-mix(in srgb, var(--muted) 52%, transparent)
-    );
-    box-shadow:
-      0 24px 80px color-mix(in srgb, var(--foreground) 16%, transparent),
-      inset 0 1px 0 color-mix(in srgb, white 18%, transparent);
-    color: var(--foreground);
-  }
-
-  .route-loading-shell::before {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--accent) 45%, transparent),
-      transparent 42%,
-      color-mix(in srgb, var(--highlight, var(--accent)) 28%, transparent)
-    );
-    content: "";
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  .route-loading-header,
-  .route-loading-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: color-mix(in srgb, var(--foreground) 56%, transparent);
-    font-family: var(--font-firacode), monospace;
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-  }
-
-  .route-loading-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .route-loading-status-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--highlight, var(--accent));
-    box-shadow: 0 0 12px
-      color-mix(in srgb, var(--highlight, var(--accent)) 80%, transparent);
-  }
-
-  .route-loading.is-loading .route-loading-status-dot {
-    animation: route-loading-pulse 900ms ease-in-out infinite;
-  }
-
-  .route-loading-code {
-    color: var(--accent);
-    opacity: 0.75;
-  }
-
-  .route-loading-brand {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 2rem 0 1.75rem;
-  }
-
-  .route-loading-mark {
-    position: relative;
-    display: grid;
-    width: 3.75rem;
-    height: 3.75rem;
-    flex: 0 0 auto;
-    place-items: center;
-    border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
-    border-radius: 1.1rem;
-    background: color-mix(in srgb, var(--accent) 9%, transparent);
-    box-shadow:
-      0 0 0 7px color-mix(in srgb, var(--accent) 5%, transparent),
-      0 0 34px color-mix(in srgb, var(--accent) 20%, transparent);
-    transform: rotate(45deg);
-  }
-
-  .route-loading-mark-ring {
-    position: absolute;
-    inset: 0.7rem;
-    border: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
-    border-radius: 0.55rem;
-  }
-
-  .route-loading-mark-core {
-    width: 0.65rem;
-    height: 0.65rem;
-    border-radius: 0.15rem;
-    background: linear-gradient(
-      135deg,
-      var(--accent),
-      var(--highlight, var(--accent))
-    );
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 75%, transparent);
-  }
-
-  .route-loading.is-loading .route-loading-mark-ring {
-    animation: route-loading-orbit 1.8s linear infinite;
-  }
-
-  .route-loading-copy {
-    display: grid;
-    gap: 0.35rem;
-    min-width: 0;
-  }
-
-  .route-loading-copy strong {
-    overflow: hidden;
-    font-size: clamp(1rem, 3vw, 1.2rem);
-    letter-spacing: -0.02em;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .route-loading-copy > span {
-    color: color-mix(in srgb, var(--foreground) 58%, transparent);
-    font-family: var(--font-firacode), monospace;
-    font-size: 0.72rem;
-  }
-
-  .route-loading-dots {
-    display: inline-block;
-    width: 1.3rem;
-    overflow: hidden;
-    vertical-align: bottom;
-  }
-
-  .route-loading.is-loading .route-loading-dots {
-    animation: route-loading-dots 1.1s steps(4, end) infinite;
-  }
-
-  .route-loading-track {
-    height: 0.35rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--foreground) 9%, transparent);
-  }
-
-  .route-loading-track span {
-    display: block;
-    width: 42%;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(
-      90deg,
-      var(--accent),
-      var(--highlight, var(--accent))
-    );
-    box-shadow: 0 0 15px color-mix(in srgb, var(--accent) 65%, transparent);
-  }
-
-  .route-loading.is-loading .route-loading-track span {
-    animation: route-loading-track 1.25s ease-in-out infinite;
-  }
-
-  .route-loading-footer {
-    margin-top: 0.9rem;
-    font-size: 0.58rem;
-  }
-
-  .route-loading-footer span:last-child {
-    color: color-mix(in srgb, var(--accent) 75%, transparent);
-  }
-
-  @keyframes route-loading-pulse {
-    50% {
-      opacity: 0.35;
-      transform: scale(0.7);
-    }
-  }
-
-  @keyframes route-loading-orbit {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes route-loading-progress {
-    0% {
-      transform: scaleX(0.15);
-    }
-    50% {
-      transform: scaleX(1);
-    }
-    100% {
-      transform: translateX(190%) scaleX(0.35);
-    }
-  }
-
-  @keyframes route-loading-dots {
-    0%,
-    20% {
-      width: 0;
-    }
-    45%,
-    75% {
-      width: 1.3rem;
-    }
-    100% {
-      width: 0;
-    }
-  }
-
-  @keyframes route-loading-track {
-    0% {
-      transform: translateX(-120%);
-    }
-    55%,
-    100% {
-      transform: translateX(250%);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .route-loading-shell {
-      width: min(88vw, 360px);
-      padding: 1rem;
-    }
-
-    .route-loading-brand {
-      margin-block: 1.5rem;
-    }
-  }
-
-  .site-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--accent) 1px, transparent 1px),
-      linear-gradient(90deg, var(--accent) 1px, transparent 1px);
-    background-size: 50px 50px;
-    opacity: 0.035;
-    mask-image: radial-gradient(
-      ellipse 100% 60% at 50% 0%,
-      black 15%,
-      transparent 100%
-    );
-    -webkit-mask-image: radial-gradient(
-      ellipse 100% 60% at 50% 0%,
-      black 15%,
-      transparent 100%
-    );
-  }
-
-  .site-cursor-glow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 800px;
-    height: 800px;
-    margin-left: -400px;
-    margin-top: -400px;
-    transform: translate(var(--site-cx, 50vw), var(--site-cy, 50vh))
-      translateZ(0);
-    background: radial-gradient(
-      circle,
-      color-mix(in oklab, var(--accent) 8%, transparent) 0%,
-      color-mix(in oklab, var(--accent) 3%, transparent) 40%,
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity 0.5s ease;
-    pointer-events: none;
-    contain: paint;
-  }
-
-  .site-cursor-glow.active {
-    opacity: 1;
-    will-change: transform;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .site-cursor-glow {
-      transition: none;
-    }
-  }
-
-  .site-grain {
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='4' stitchTiles='stitch' result='noise'/%3E%3CfeColorMatrix type='matrix' values='0.5 0 0 0 0 0 0.5 0 0 0 0 0 0.5 0 0 0 0 0 1 0' in='noise'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 240px 240px;
-    opacity: 0.09;
-    mix-blend-mode: overlay;
-    pointer-events: none;
-    contain: paint;
-  }
-</style>
-
-<script src="../scripts/routeLoading.ts"></script>
-<script src="../scripts/tooltips.ts"></script>
-
-{showCursorGlow && <script src="../scripts/cursorGlow.ts"></script>}

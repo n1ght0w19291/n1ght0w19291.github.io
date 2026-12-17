@@ -1,0 +1,20 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import NavRail from '../../../components/rail/NavRail.astro';
+import HomeRightRail from '../../../components/rail/HomeRightRail.astro';
+import FeedHeader from '../../../components/home/FeedHeader.astro';
+import TagBrowser from '../../../components/post-list/TagBrowser.astro';
+import { getTagCounts } from '../../../lib/posts';
+import { UI } from '../../../config/ui';
+
+const tags = await getTagCounts();
+---
+
+<Layout variant="list" current="tags" title={UI.tags.title}>
+  <NavRail slot="left" />
+  <div class="px-4 pb-12 lg:px-10 wide:px-12">
+    <FeedHeader as="h1" title={UI.tags.title} count={tags.length} unit="tags" />
+    <TagBrowser />
+  </div>
+  <HomeRightRail slot="right" />
+</Layout>

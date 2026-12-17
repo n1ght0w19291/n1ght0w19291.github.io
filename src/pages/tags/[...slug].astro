@@ -1,0 +1,29 @@
+---
+export function getStaticPaths() {
+  const replacements = {
+    'artificial-intelligence': 'AI',
+    'blue-team-ctf': null,
+    crypto: 'Crypto',
+    ctf: null,
+    'ctf-writeup': null,
+    cyberdefenders: 'CyberDefenders',
+    dreamhack: 'Dreamhack',
+    forensics: 'Forensics',
+    hacker101: 'hacker101',
+    misc: 'Misc',
+    picoctf: 'picoCTF',
+    pwnable: 'Pwn',
+    reverse: 'Reverse',
+    utaipei: null,
+    web: 'Web',
+  };
+  return Object.entries(replacements).flatMap(([slug, tag]) => [slug, `${slug}/2`, `${slug}/3`].map((path) => ({
+    params: { slug: path },
+    props: { target: tag ? `/archive/tag/${tag}/` : '/archive/tag/' },
+  })));
+}
+const { target } = Astro.props;
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta http-equiv="refresh" content={`0;url=${target}`} /><link rel="canonical" href={target} /><title>Moved</title></head>
+<body><p>This page moved to <a href={target}>{target}</a>.</p></body></html>

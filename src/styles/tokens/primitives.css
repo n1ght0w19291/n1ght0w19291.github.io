@@ -1,0 +1,49 @@
+/*
+ * Layer 1 — primitives.
+ * Raw palette values only. Never reference these from components;
+ * semantic.css is the only consumer.
+ */
+:root {
+  /* Apple-style neutrals */
+  --palette-gray-0: #ffffff;
+  --palette-gray-50: #f5f5f7;
+  --palette-gray-100: #ebebef;
+  --palette-gray-150: #e8e8ed;
+  --palette-gray-300: #d2d2d7;
+  --palette-gray-500: #86868b;
+  --palette-gray-600: #6e6e73;
+  --palette-gray-700: #424245;
+  --palette-gray-900: #1d1d1f;
+  --palette-blue-600: #0066cc;
+
+  /* Apple-style dark neutrals, the counterpart of the light grays above.
+     Near-black rather than pure black so long reading does not halate. */
+  --palette-dark-bg: #161618;
+  --palette-dark-bg-sunken: #111113;  /* code blocks: one step below the page */
+  --palette-dark-bg-raised: #1c1c1e;  /* cards, quotes, table head */
+  --palette-dark-bg-hover: #242426;   /* chips, search field, hover, current item */
+  --palette-dark-bg-header: #222224;  /* code block title bar */
+  --palette-dark-line: #3a3a3c;
+  --palette-dark-line-soft: #2a2a2d;
+  --palette-dark-fg: #f5f5f7;
+  --palette-dark-fg-body: #d2d2d7;
+  --palette-dark-fg-muted: #a1a1a6;
+  --palette-dark-fg-subtle: #6e6e73;
+  --palette-blue-400: #2997ff;        /* Apple link blue on dark */
+
+  /* Categorical chart hues, slot order fixed (it is part of the colour-blind safety).
+     Light steps validated on #ffffff, dark steps on #1a1b26, still valid on #161618 (dataviz validate_palette.js). */
+  --palette-chart-1-light: #2a78d6; /* blue */
+  --palette-chart-2-light: #eb6834; /* orange */
+  --palette-chart-3-light: #1baf7a; /* aqua */
+  --palette-chart-4-light: #eda100; /* yellow */
+  --palette-chart-5-light: #e87ba4; /* magenta */
+  --palette-chart-6-light: #008300; /* green */
+  --palette-chart-1-dark: #3987e5;
+  --palette-chart-2-dark: #d95926;
+  --palette-chart-3-dark: #199e70;
+  --palette-chart-4-dark: #c98500;
+  --palette-chart-5-dark: #d55181;
+  --palette-chart-6-dark: #0ca30c;
+  --palette-chart-ink: #0b0b0b; /* label ink on the yellow slot */
+}

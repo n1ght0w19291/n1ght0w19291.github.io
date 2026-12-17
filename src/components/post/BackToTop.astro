@@ -1,0 +1,17 @@
+---
+import { UI } from '../../config/ui';
+import Icon from '../ui/Icon.astro';
+---
+
+<div class="pointer-events-none fixed bottom-6 right-4 z-overlay translate-y-2 opacity-0 transition duration-base ease-standard motion-reduce:transition-none lg:hidden" data-back-to-top-container aria-hidden="true">
+  <button
+    type="button"
+    class="pointer-events-auto flex size-12 items-center justify-center rounded-full border border-line bg-bg text-accent shadow-md transition duration-fast ease-standard hover:-translate-y-0.5 hover:bg-bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    aria-label={UI.post.backToTop}
+    title={UI.post.backToTop}
+    data-back-to-top
+    tabindex="-1"
+  >
+    <Icon name="arrow-up" size={20} />
+  </button>
+</div>

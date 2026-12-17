@@ -1,439 +1,166 @@
-@import "tailwindcss";
-@import "./typography.css";
-
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
-
-/* Keep the route swap quick without removing Astro's view transitions. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
+/*
+ * Global base styles for the v2 layout. Uses semantic tokens only.
+ */
+/*
+ * Curly quotes from a Latin system font. CJK fonts draw ‘ ’ “ ” full-width, so where a CJK font
+ * renders Latin text (e.g. Noto Sans TC on Windows) "it’s" would show a wide gap after the
+ * apostrophe. Listed in --font-sans before the CJK fonts; Apple system fonts come first anyway.
+ */
+@font-face {
+  font-family: 'Latin Quotes';
+  src: local('Segoe UI'), local('SegoeUI'), local('Helvetica Neue'), local('Roboto'), local('Arial'),
+    local('ArialMT'), local('Liberation Sans'), local('DejaVu Sans');
+  unicode-range: U+2018-2019, U+201C-201D;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0ms;
-  }
-}
-
-::selection {
-  background-color: var(--selection-background);
-  color: var(--selection-foreground);
-  text-shadow: none;
-}
-
-::-moz-selection {
-  background-color: var(--selection-background);
-  color: var(--selection-foreground);
-  text-shadow: none;
-}
-
-:root,
-html[data-theme="light"] {
-  --background: #fbf7f1;
-  --foreground: #4a3d34;
-  --accent: #b87858;
-  --accent-foreground: #965d40;
-  --highlight: #4f9186;
-  --muted: #f0e5d8;
-  --border: #ddc9b8;
-  --muted-foreground: #806e60;
-  --surface: #fffaf4;
-  --selection-background: #e8cbb8;
-  --selection-foreground: #4a3d34;
-  --callout-note: #908174;
-  --callout-tip: #4f9186;
-  --callout-warning: #b87858;
-  --callout-caution: #c7787b;
-  --callout-important: #9c89c4;
-  --callout-info: #6593ad;
-  --callout-success: #719d7c;
-  --callout-danger: #c87972;
-  --callout-question: #4f9186;
-  --callout-abstract: #69a1aa;
-  --callout-todo: #c58a64;
-  --callout-example: #9584ba;
-  --callout-quote: #908174;
-  --callout-bug: #b5799c;
-  /* Component compatibility vars */
-  --primary: var(--accent);
-  --line-color: var(--border);
-  --btn-regular-bg: color-mix(in srgb, var(--foreground) 7%, var(--background));
-  --btn-content: var(--foreground);
-  --card-bg-light: color-mix(in srgb, var(--foreground) 3%, var(--background));
-  --card-bg-dark: color-mix(in srgb, var(--foreground) 8%, var(--background));
-}
-
-html[data-theme="dark"] {
-  --background: #1f1915;
-  --foreground: #f7ede1;
-  --accent: #e9b58c;
-  --accent-foreground: var(--accent);
-  --highlight: #8acfc0;
-  --muted: #33271f;
-  --border: #705645;
-  --muted-foreground: #c8af99;
-  --surface: #2a211b;
-  --selection-background: #6f5546;
-  --selection-foreground: #fff5e8;
-  --callout-note: #c7b8aa;
-  --callout-tip: #8acfc0;
-  --callout-warning: #e9b58c;
-  --callout-caution: #f0a4a7;
-  --callout-important: #cdbbe9;
-  --callout-info: #9ac7dc;
-  --callout-success: #a9d6ab;
-  --callout-danger: #f0a3a0;
-  --callout-question: #8acfc0;
-  --callout-abstract: #96d9df;
-  --callout-todo: #e9ad82;
-  --callout-example: #c6b3e6;
-  --callout-quote: #c7b8aa;
-  --callout-bug: #dfa5c7;
-  /* Component compatibility vars */
-  --primary: var(--accent);
-  --line-color: var(--border);
-  --btn-regular-bg: color-mix(in srgb, var(--foreground) 7%, var(--background));
-  --btn-content: var(--foreground);
-  --card-bg-light: color-mix(in srgb, var(--foreground) 4%, var(--background));
-  --card-bg-dark: color-mix(in srgb, var(--foreground) 9%, var(--background));
-}
-
-@theme inline {
-  --font-app: var(--font-wotfard);
-  --font-gsr: var(--font-gsr);
-  --font-firacode: var(--font-firacode);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-highlight: var(--highlight);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-}
-
-.italic,
-.prose em,
-em,
-i {
-  font-family: var(--font-gsr);
-  font-style: italic;
-}
-
-.spicy {
-  font-family: var(--font-gsr);
-}
-
+/* Element resets sit in the base layer so Tailwind utilities (utilities layer) override them. */
 @layer base {
-  * {
-    @apply border-border outline-accent/75;
-    scrollbar-width: auto;
-    scrollbar-color: var(--color-muted) transparent;
-  }
-  html {
-    @apply overflow-y-scroll scroll-smooth;
-    overflow-x: clip;
-  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    @apply flex min-h-svh flex-col bg-background font-app text-foreground;
+    margin: 0;
+    background: var(--color-bg-default);
+    color: var(--color-fg-default);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    -webkit-font-smoothing: antialiased;
+    /* At least one screen tall, so the footer sits at the bottom of the screen on short pages
+       (the shell grows to fill the gap; see shell.css). */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
   }
-  a,
-  button {
-    @apply outline-offset-1 outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  img { max-width: 100%; display: block; }
+  svg { display: inline-block; }
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
   }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
+  ::selection { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+}
+
+/* Glass: navigation layer only (header, mobile category bar, mobile TOC bar, mobile menu) */
+.glass { background: var(--color-surface-glass-fallback); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--color-surface-glass);
+    -webkit-backdrop-filter: var(--blur-glass);
+    backdrop-filter: var(--blur-glass);
   }
 }
 
-@utility max-w-app {
-  @apply max-w-4xl xl:max-w-5xl;
+/* Sticky rail content that scrolls inside its column */
+.rail-scroll {
+  position: sticky;
+  top: var(--header-height);
+  max-height: calc(100vh - var(--header-height));
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
-@utility app-layout {
-  @apply mx-auto w-full max-w-app px-4;
-}
-
-.active-nav {
-  @apply text-accent;
-}
-
-/* Mobile reading comfort and safe wrapping for user supplied content. */
-@media (max-width: 767px) {
-  body {
-    max-width: 100%;
-  }
-
-  .app-layout {
-    padding-inline: 1rem;
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  #main-content,
-  .footer-wrapper {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .footer-wrapper p,
-  .footer-home-link {
-    overflow-wrap: anywhere;
-  }
-
-  .prose,
-  [data-pagefind-body] {
-    min-width: 0;
-  }
-
-  .prose pre,
-  .prose table {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  .prose img,
-  .prose video,
-  .prose iframe {
-    max-width: 100%;
-  }
-}
-
-/* Shared expanding halo for small status and navigation indicators. */
-.diffusing-indicator {
-  position: relative;
-}
-
-.diffusing-indicator::before {
-  content: "";
+.skip-link {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  pointer-events: none;
-  animation: diffusing-indicator-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  left: -9999px;
+  top: var(--space-2);
+  z-index: var(--z-skip-link);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-default);
+  color: var(--color-fg-default);
+  border-radius: var(--radius-md);
 }
+.skip-link:focus { left: var(--space-2); }
 
-@keyframes diffusing-indicator-ping {
-  0% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  75%,
-  100% {
+/*
+ * Mobile sheet motion, shared by every panel that unfolds below the header on small screens
+ * (menu, chapter TOC, search). Panel: in from 8px above over --duration-base, out 6px up over
+ * --duration-fast. Items inside: one after another, 25ms apart (set --i on each item).
+ */
+@keyframes sheet-in {
+  from {
     opacity: 0;
-    transform: scale(2.6);
+    transform: translateY(-8px);
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes sheet-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .diffusing-indicator::before {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-/* Keep costly visual effects off small or reduced-motion surfaces. */
-@media (max-width: 640px), (prefers-reduced-motion: reduce) {
-  .site-grain,
-  .site-cursor-glow,
-  .aurora-mouse,
-  .aurora-mouse-follow,
-  .tag-aurora,
-  .tag-border-glow,
-  .post-aurora,
-  .post-border-glow,
-  .year-aurora,
-  .card-aurora,
-  .card-border-glow {
-    display: none !important;
-  }
-
-  .header-scrolled-filter,
-  .footer-wrapper,
-  .backdrop-blur-sm,
-  .backdrop-blur-md,
-  .backdrop-blur-lg,
-  [style*="backdrop-filter"] {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
+  *, *::before, *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* Source: https://piccalil.li/blog/a-more-modern-css-reset/ */
-/* Anything that has been anchored to should have extra scroll margin */
-:target {
-  scroll-margin-block: 5rem;
+/* Code blocks (expressive-code): flat frame, rounded corners, token-coloured scrollbar */
+.expressive-code .frame {
+  box-shadow: none !important;
+  border-radius: 0.75rem !important;
+  overflow: hidden !important;
 }
 
-/* Premium Pagefind Overrides */
-.premium-search {
-  width: 100%;
-  --pagefind-ui-font: var(--font-app);
-  --pagefind-ui-text: var(--foreground);
-  --pagefind-ui-background: transparent;
-  --pagefind-ui-border: color-mix(in srgb, var(--border) 50%, transparent);
-  --pagefind-ui-primary: var(--accent);
-  --pagefind-ui-tag: var(--background);
-  --pagefind-ui-border-radius: 0.75rem;
+.expressive-code pre {
+  overflow-x: auto !important;
+  white-space: pre !important;
+  word-wrap: normal !important;
+  word-break: normal !important;
+  border-radius: 0 0 0.75rem 0.75rem !important;
 }
 
-/* Search input look */
-.premium-search input.pagefind-ui__search-input {
-  font-weight: 400;
-  border: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--foreground) 3%, var(--background));
-  padding: 1rem 1rem 1rem 3.5rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px -5px color-mix(in srgb, var(--background) 50%, transparent);
+.expressive-code code {
+  white-space: pre !important;
+  word-wrap: normal !important;
+  word-break: normal !important;
 }
 
-.premium-search input.pagefind-ui__search-input:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent),
-    0 4px 30px color-mix(in srgb, var(--accent) 15%, transparent);
-  background: color-mix(in srgb, var(--accent) 3%, var(--background));
+/* Custom scrollbar style */
+.expressive-code pre::-webkit-scrollbar {
+  height: 8px;
+  border-radius: 0 0 0.75rem 0.75rem;
 }
 
-.premium-search input.pagefind-ui__search-input::placeholder {
-  color: color-mix(in srgb, var(--foreground) 35%, transparent);
+.expressive-code pre::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 0 0 0.75rem 0.75rem;
 }
 
-.premium-search form::before {
-  background-color: var(--foreground);
-  opacity: 0.6;
-  width: 20px;
-  height: 20px;
-  left: 20px;
-  top: calc(50% - 10px);
-}
-
-.premium-search .pagefind-ui__search-clear {
-  border-radius: 0.5rem;
-  padding: 0 1rem;
-  background: color-mix(in srgb, var(--foreground) 5%, transparent);
-  right: 10px;
-}
-
-.premium-search .pagefind-ui__search-clear:hover {
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent);
-}
-
-.premium-search .pagefind-ui__results-area {
-  margin-top: 1.5rem;
-}
-
-.premium-search .pagefind-ui__results .pagefind-ui__result.pagefind-ui__result {
-  padding: 1.25rem 1.25rem 1.25rem 1.55rem;
-  border: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--foreground) 2%, var(--background));
-  transition: all 0.2s ease;
-  margin-bottom: 1rem;
-}
-
-.premium-search .pagefind-ui__results .pagefind-ui__result.pagefind-ui__result:hover {
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  background: color-mix(in srgb, var(--accent) 4%, var(--background));
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 15%, transparent);
-}
-
-.premium-search .pagefind-ui__result-title a {
-  color: var(--foreground);
-  transition: color 0.2s ease;
-  text-decoration: none;
-}
-
-.premium-search .pagefind-ui__result:hover .pagefind-ui__result-title a {
-  color: var(--accent);
-}
-
-.premium-search .pagefind-ui__result-excerpt {
-  opacity: 0.7;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  margin-top: 0.5rem;
-}
-
-.premium-search .pagefind-ui__result-excerpt mark {
-  background: color-mix(in srgb, var(--accent) 25%, transparent);
-  color: var(--accent);
-  padding: 0.1em 0.3em;
+.expressive-code pre::-webkit-scrollbar-thumb {
+  background: var(--color-border-default);
   border-radius: 4px;
-  font-weight: 600;
+  transition: background-color 0.2s ease;
 }
 
-.premium-search .pagefind-ui__button {
-  border-radius: 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  color: var(--accent);
-  font-weight: 600;
-  transition: all 0.3s ease;
+.expressive-code pre::-webkit-scrollbar-thumb:hover {
+  background: var(--color-fg-subtle);
 }
 
-.premium-search .pagefind-ui__button:hover {
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  box-shadow: 0 4px 15px color-mix(in srgb, var(--accent) 15%, transparent);
+.expressive-code pre::-webkit-scrollbar-corner {
+  background: transparent;
+  border-radius: 0 0 0.75rem 0;
 }
 
-/* Site-wide styled replacements for browser-native title tooltips. */
-.site-tooltip {
-  position: fixed;
-  z-index: 10000;
-  top: 0;
-  left: 0;
-  width: max-content;
-  max-width: min(18rem, calc(100vw - 2rem));
-  padding: 0.45rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
-  border-radius: 0.7rem;
-  background: color-mix(in srgb, var(--background) 88%, transparent);
-  color: var(--foreground);
-  box-shadow: 0 10px 30px color-mix(in srgb, #000 18%, transparent);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.4;
-  text-align: center;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -100%) scale(0.97);
-  transition:
-    opacity 140ms ease,
-    transform 140ms ease;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+/* Anchor offset */
+html {
+  scroll-padding-top: 2.5rem;
 }
 
-.site-tooltip[data-visible="true"] {
-  opacity: 1;
-  transform: translate(-50%, -100%) scale(1);
-}
-
-.site-tooltip[data-placement="below"] {
-  transform: translate(-50%, 0) scale(0.97);
-}
-
-.site-tooltip[data-placement="below"][data-visible="true"] {
-  transform: translate(-50%, 0) scale(1);
+h2[id],
+h3[id],
+h4[id] {
+  scroll-margin-top: 2.5rem;
 }

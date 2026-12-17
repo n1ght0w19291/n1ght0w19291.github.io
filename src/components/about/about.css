@@ -1,0 +1,370 @@
+/*
+ * About page (v4, Chapter theme).
+ * Laid out like an article: same 720px measure, numbered chapter headings (accent "01"),
+ * and one layout unit, the row: date or category on the left, content on the right.
+ * Hierarchy comes from the theme's type scale, grays and hairlines (--color-border-muted),
+ * never from cards. Every value is a theme token so light and dark both work.
+ */
+
+.about-page {
+  --about-ink: var(--color-fg-default);
+  --about-body: var(--color-fg-body);
+  --about-muted: var(--color-fg-muted);
+  --about-accent: var(--color-accent);
+  --about-line: var(--color-border-default);
+  --about-hairline: var(--color-border-muted);
+  --about-meta-col: 9rem;
+  counter-reset: chapter;
+}
+
+/* ---------- Header: avatar, name, role, links ---------- */
+
+.about-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  max-width: var(--content-measure);
+  margin: 0 auto;
+  padding: var(--space-8) 0 var(--space-8);
+  border-bottom: 1px solid var(--about-line);
+}
+
+.about-header__avatar {
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .about-header {
+    padding-top: var(--space-12);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .about-header {
+    gap: var(--space-4);
+  }
+
+  .about-header__avatar {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* ---------- Intro: motto and self-introduction (mdx) ---------- */
+
+/* Chapters are counted on .about-page; the prose wrapper must not restart them. */
+.about-page .about-content {
+  padding-bottom: var(--space-14);
+  counter-reset: none;
+}
+
+/*
+ * Motto: pure type, no rule or fill. Set one step above body text inside CJK corner brackets;
+ * the opening bracket hangs into the margin so the words line up with the text below.
+ */
+.about-content > blockquote {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--about-ink);
+  font-size: var(--text-lg);
+  font-style: normal;
+  font-weight: 500;
+  line-height: var(--leading-snug);
+}
+
+.about-content > blockquote p {
+  margin: 0;
+}
+
+.about-content > blockquote p::before,
+.about-content > blockquote p::after {
+  color: var(--about-muted);
+  font-weight: 400;
+}
+
+.about-content > blockquote p::before {
+  content: '\300C'; /* left corner bracket */
+  margin-left: -1em;
+}
+
+.about-content > blockquote p::after {
+  content: '\300D'; /* right corner bracket */
+}
+
+.about-content > blockquote + p {
+  margin: 0;
+  color: var(--about-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+/* ---------- Chapters ---------- */
+
+.about-section {
+  margin: 0;
+  padding-top: var(--space-14);
+  color: var(--about-ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+/* Same look as an article chapter heading (article-prose.css), numbered in accent. */
+.about-page .about-section > h2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--about-line);
+  color: var(--about-ink);
+  font-size: var(--text-xl);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-snug);
+  scroll-margin-top: 130px;
+  counter-increment: chapter;
+}
+
+.about-page .about-section > h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  margin: 0;
+  color: var(--about-accent);
+  font-size: 0.6em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.15em;
+}
+
+/* The sections render inside .article-prose (via the mdx); keep its paragraph and list spacing out. */
+.about-page .about-section :is(p, ul, ol, li, dl, dd) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.about-section h3 {
+  margin: 0;
+  color: var(--about-ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+  font-style: normal;
+  line-height: var(--leading-snug);
+}
+
+/* ---------- Rows: meta on the left, content on the right ---------- */
+
+.about-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-row {
+  display: grid;
+  grid-template-columns: var(--about-meta-col) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-6);
+  margin: 0;
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--about-hairline);
+}
+
+.about-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.about-row:last-child {
+  padding-bottom: 0;
+}
+
+.about-row__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-top: 0.15rem;
+  color: var(--about-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+}
+
+.about-row__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.about-title {
+  color: var(--about-ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+a.about-title,
+.about-link {
+  color: var(--about-ink);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+a.about-title:hover,
+.about-link:hover {
+  color: var(--about-accent);
+}
+
+.about-sub {
+  color: var(--about-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+/* Dates use the theme's tabular sans, like post dates elsewhere on the site. */
+.about-date,
+.about-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.about-date {
+  color: var(--about-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.about-arrow {
+  display: inline-block;
+  margin-left: var(--space-1);
+  color: var(--about-muted);
+  font-weight: 400;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+a:hover > .about-arrow {
+  color: var(--about-accent);
+  transform: translate(2px, -2px);
+}
+
+.about-page a:focus-visible,
+.about-page button:focus-visible,
+.about-page select:focus-visible {
+  outline: 2px solid var(--about-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 639.98px) {
+  .about-section {
+    padding-top: var(--space-12);
+  }
+
+  .about-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .about-row__meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding-top: 0;
+  }
+}
+
+/* ---------- Education ---------- */
+
+.about-row__body.education-row__school {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* School crests are drawn for white, so they sit on the media plate in both themes. */
+.education-row__logo {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 3px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--about-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-media-plate);
+}
+
+.education-row__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.education-row__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.education-row__dept {
+  margin-top: var(--space-2);
+  color: var(--about-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.education-row__status {
+  color: var(--about-ink);
+  font-weight: 600;
+}
+
+/* ---------- Skills ---------- */
+
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Same pill as the theme's Chip component. */
+.skills-item {
+  display: inline-flex;
+  min-height: var(--tag-height);
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-muted);
+  color: var(--about-ink);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.skills-item svg {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page *,
+  .about-page *::before,
+  .about-page *::after {
+    transition-duration: 0ms !important;
+  }
+}

@@ -1,0 +1,27 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import { getPublishedEntries } from '../../lib/posts';
+import BlogPost from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedEntries();
+  for (const post of posts) {
+    const parentId = post.data.parentPost;
+    if (parentId && !posts.some((candidate) => candidate.id.toLowerCase() === parentId.toLowerCase())) {
+      console.warn(`Post "${post.id}" references missing parentPost "${parentId}".`);
+    }
+  }
+  return posts.flatMap((post) => [...new Set([post.id.toLowerCase(), post.id])].map((slug) => ({
+    params: { slug },
+    props: post,
+  })));
+}
+type Props = CollectionEntry<'blog'>;
+
+const post = Astro.props;
+const { Content } = await render(post);
+---
+
+<BlogPost entry={post}>
+  <Content />
+</BlogPost>

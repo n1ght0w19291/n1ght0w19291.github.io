@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NavRail from '../../components/rail/NavRail.astro';
+import HomeRightRail from '../../components/rail/HomeRightRail.astro';
+import FeedHeader from '../../components/home/FeedHeader.astro';
+import ArchiveTimeline from '../../components/post-list/ArchiveTimeline.astro';
+import ArchiveOverview from '../../components/post-list/ArchiveOverview.astro';
+import { getTopLevelPosts, getYearCounts } from '../../lib/posts';
+import { UI } from '../../config/ui';
+
+const [posts, years] = await Promise.all([getTopLevelPosts(), getYearCounts()]);
+const byYear = years.map(({ year, count }) => ({
+  year,
+  count,
+  posts: posts.filter((p) => p.dateText.startsWith(`${year}.`)),
+}));
+---
+
+<Layout variant="list" current="posts" title={UI.list.allPosts}>
+  <NavRail slot="left" />
+  <div class="px-4 pb-12 lg:px-10 wide:px-12">
+    <FeedHeader as="h1" title={UI.list.allPosts} />
+    <ArchiveOverview posts={posts} />
+    <ArchiveTimeline groups={byYear} />
+  </div>
+  <HomeRightRail slot="right" archiveOnly />
+</Layout>

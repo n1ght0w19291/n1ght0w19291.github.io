@@ -1,0 +1,152 @@
+---
+import { certifications } from "../../data/about/certifications";
+import { UI } from "../../config/ui";
+---
+
+<section
+  class="about-section certifications not-prose"
+  aria-labelledby="certifications-title"
+>
+  <h2 id="certifications-title">{UI.about.sections.certifications}</h2>
+
+  <dl class="about-rows">
+    {
+      certifications.map(cert => (
+        <div class="about-row cert-row">
+          <dt class="about-row__meta">{cert.category}</dt>
+          <dd class="about-row__body cert-row__body">
+            <span class="cert-row__name">
+              <span class="about-title">
+                {cert.abbr && (
+                  <span class="cert-row__abbr" lang="en">
+                    {cert.abbr}
+                  </span>
+                )}
+                {cert.name}
+              </span>
+              {cert.date && (
+                <span class="about-date">
+                  {cert.date.prefix}{" "}
+                  <time datetime={cert.date.iso}>{cert.date.label}</time>
+                </span>
+              )}
+            </span>
+
+            {cert.result.kind === "pass" ? (
+              <span class="cert-row__pass">
+                <svg
+                  viewBox="0 0 16 16"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M3.5 8.5l3 3 6-7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                {cert.result.label}
+              </span>
+            ) : (
+              <span class="cert-row__score">
+                {cert.result.kind === "score" && cert.result.max && (
+                  <span class="sr-only">
+                    {UI.about.certScore(cert.result.value, cert.result.max, cert.result.unit)}
+                  </span>
+                )}
+                <span aria-hidden={cert.result.max ? "true" : undefined}>
+                  <strong>{cert.result.value}</strong>
+                  {cert.result.max && (
+                    <span class="cert-row__max">/ {cert.result.max}</span>
+                  )}
+                  {cert.result.unit && (
+                    <span class="cert-row__unit">{cert.result.unit}</span>
+                  )}
+                </span>
+              </span>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .cert-row__body {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-8);
+  }
+
+  .cert-row__name {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .cert-row__abbr {
+    margin-right: var(--space-2);
+  }
+
+  .cert-row__score {
+    flex-shrink: 0;
+    color: var(--about-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cert-row__score strong {
+    color: var(--about-ink);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .cert-row__max {
+    margin-left: 0.3rem;
+  }
+
+  .cert-row__unit {
+    margin-left: 0.25rem;
+  }
+
+  .cert-row__pass {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--about-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cert-row__pass svg {
+    color: var(--about-accent);
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639.98px) {
+    .cert-row__body {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+  }
+</style>

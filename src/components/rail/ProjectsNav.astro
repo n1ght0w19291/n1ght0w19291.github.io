@@ -1,0 +1,39 @@
+---
+/**
+ * Projects entry (from 1024px): one row below the categories, in its own section because
+ * projects are a separate collection, not a post category. Same row style as CategoryNav.
+ */
+import { getProjects } from '../../lib/projects';
+import { UI } from '../../config/ui';
+
+interface Props {
+  /** On a projects page: highlight the row. */
+  active?: boolean;
+  /** Article rail spacing (outer padding is provided by the rail). */
+  compact?: boolean;
+}
+
+const { active = false, compact = false } = Astro.props;
+const count = (await getProjects()).length;
+---
+
+{
+  count > 0 && (
+    <nav
+      aria-label={UI.nav.projects}
+      class:list={['hidden border-t border-line-muted lg:block', compact ? 'mt-5 pt-5' : 'mt-4 px-6 pt-4']}
+    >
+      <a
+        href="/projects/"
+        aria-current={active ? 'page' : undefined}
+        class:list={[
+          'flex min-h-control items-center justify-between gap-2.5 rounded-md px-2.5 text-sm text-fg transition-colors duration-fast hover:bg-bg-muted',
+          active && 'bg-bg-muted font-semibold',
+        ]}
+      >
+        <span>{UI.nav.projects}</span>
+        <span class="tabular-nums text-xs font-normal text-fg-muted">{count}</span>
+      </a>
+    </nav>
+  )
+}

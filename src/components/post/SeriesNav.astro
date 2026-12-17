@@ -1,0 +1,42 @@
+---
+/**
+ * Series box on the article page: every part of the post's series, oldest first, with the
+ * current part in bold. Renders nothing for posts outside a series (SITE_SERIES in config/site.ts).
+ */
+import SectionLabel from '../ui/SectionLabel.astro';
+import { UI } from '../../config/ui';
+import { padChapter } from '../../lib/toc';
+import type { Post, Series } from '../../lib/posts';
+
+interface Props {
+  series?: Series<Post>;
+  current: Post;
+}
+
+const { series, current } = Astro.props;
+---
+
+{
+  series && (
+    <nav class="mx-auto mt-8 max-w-measure rounded-lg border border-line-muted px-5 pb-3 pt-4" aria-label={UI.home.seriesLabel}>
+      <SectionLabel text={UI.post.seriesPart(series.tag, series.index, series.posts.length)} />
+      <ol class="m-0 list-none p-0 text-sm">
+        {series.posts.map((p, i) => (
+          <li
+            class:list={['flex gap-2.5 border-t border-line-muted py-2', p.slug === current.slug && 'font-semibold']}
+            aria-current={p.slug === current.slug ? 'page' : undefined}
+          >
+            <i class="not-italic tabular-nums text-fg-muted">{padChapter(i + 1)}</i>
+            {p.slug === current.slug ? (
+              <span class="text-fg">{p.title}</span>
+            ) : (
+              <a href={p.url} class="text-fg hover:text-accent">
+                {p.title}
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

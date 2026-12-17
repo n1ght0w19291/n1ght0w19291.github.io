@@ -1,0 +1,21 @@
+import "../components/about/about.css";
+import { EducationTimeline } from "../components/about/EducationTimeline.jsx";
+import { ExperienceTimeline } from "../components/about/ExperienceTimeline.jsx";
+import { SkillsSection } from "../components/about/SkillsSection.jsx";
+import CertificationsSection from "../components/about/CertificationsSection.astro";
+import UniversitySection from "../components/about/UniversitySection.astro";
+
+> 不用很厲害才開始，要先開始才會很厲害
+
+就讀臺北市立大學資訊科學系，大四。  
+積極挑戰不同的實務專案與競賽，以持續提升技術能力。
+
+<EducationTimeline />
+
+<UniversitySection />
+
+<CertificationsSection />
+
+<SkillsSection />
+
+<ExperienceTimeline client:visible />

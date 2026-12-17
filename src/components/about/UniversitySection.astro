@@ -1,0 +1,123 @@
+---
+/*
+ * School activities. The entries live in src/data/about/school.ts, word for word from the old about.mdx list.
+ * Laid out like a résumé: category on the left, entries on the right, layered by type size and space, no cards.
+ */
+import { groups } from "../../data/about/school";
+import { UI } from "../../config/ui";
+---
+
+<section
+  class="about-section school not-prose"
+  aria-labelledby="school-title"
+>
+  <h2 id="school-title">{UI.about.sections.school}</h2>
+
+  <div class="about-rows">
+    {
+      groups.map(group => {
+        const dated = group.items.every(item => item.date);
+        return (
+          <div class="about-row">
+            <h3 class="about-row__meta school__label">{group.label}</h3>
+
+            <div class="about-row__body">
+              {dated ? (
+                <ul class="school__entries">
+                  {group.items.map(item => (
+                    <li>
+                      {item.href ? (
+                        <a class="about-title" href={item.href}>
+                          {item.text}
+                          <span class="about-arrow" aria-hidden="true">→</span>
+                        </a>
+                      ) : (
+                        <span class="about-title">{item.text}</span>
+                      )}
+                      <span class="about-date">{item.date}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul class="school__bullets">
+                  {group.items.map(item => (
+                    <li>
+                      {item.text}
+                      {item.children && (
+                        <ul class="school__sub">
+                          {item.children.map(child => (
+                            <li>{child}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-section .school__label {
+    color: var(--about-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: var(--leading-snug);
+  }
+
+  .school__entries {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .school__entries > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+
+  .school__bullets {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .school__bullets > li {
+    position: relative;
+    padding-left: var(--space-4);
+    color: var(--about-ink);
+    font-size: var(--text-base);
+    line-height: var(--leading-snug);
+  }
+
+  .school__bullets > li::before {
+    position: absolute;
+    top: 0.6em;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: var(--color-fg-subtle);
+    content: "";
+  }
+
+  .school__sub {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-2) !important;
+    color: var(--about-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+</style>

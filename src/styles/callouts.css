@@ -1,0 +1,101 @@
+.article-prose [data-callout],
+.article-prose .markdown-alert {
+  --callout-accent: var(--color-accent);
+  margin: 1.5em 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--callout-accent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--callout-accent) 7%, var(--color-bg-subtle));
+  color: var(--color-fg-body);
+}
+
+.article-prose [data-callout='tip'],
+.article-prose [data-callout='success'],
+.article-prose .markdown-alert-tip {
+  --callout-accent: var(--color-series-3);
+}
+
+.article-prose [data-callout='warning'],
+.article-prose [data-callout='caution'],
+.article-prose [data-callout='important'],
+.article-prose .markdown-alert-warning,
+.article-prose .markdown-alert-important {
+  --callout-accent: var(--color-series-4);
+}
+
+.article-prose [data-callout='danger'],
+.article-prose [data-callout='bug'],
+.article-prose .markdown-alert-caution {
+  --callout-accent: var(--color-series-2);
+}
+
+.article-prose [data-callout='question'],
+.article-prose [data-callout='example'] {
+  --callout-accent: var(--color-series-5);
+}
+
+.article-prose [data-callout='todo'] {
+  --callout-accent: var(--color-series-6);
+}
+
+.article-prose [data-callout='quote'] {
+  --callout-accent: var(--color-border-default);
+}
+
+.article-prose [data-callout] > .callout-title,
+.article-prose .markdown-alert .markdown-alert-title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-fg-default);
+  font-weight: 700;
+}
+
+.article-prose [data-callout] > :last-child,
+.article-prose .markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.article-prose .spoiler[data-spoiler='inline'] {
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
+  filter: blur(0.35em);
+  cursor: pointer;
+  transition: filter var(--duration-fast) var(--ease-standard);
+}
+
+.article-prose .spoiler[data-spoiler='block'] {
+  position: relative;
+  margin: 1.5em 0;
+  padding: var(--space-4) var(--space-5);
+  overflow: hidden;
+  border-left: 3px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  cursor: pointer;
+}
+
+.article-prose .spoiler[data-spoiler='block']::before {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--color-fg-muted);
+  content: attr(data-spoiler-label);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.article-prose .spoiler[data-spoiler='block'] > * {
+  filter: blur(0.45em);
+  transition: filter var(--duration-fast) var(--ease-standard);
+}
+
+.article-prose .spoiler[data-revealed] {
+  filter: none;
+}
+
+.article-prose .spoiler[data-spoiler='block'][data-revealed] > * {
+  filter: none;
+}
+
+.article-prose .spoiler:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}

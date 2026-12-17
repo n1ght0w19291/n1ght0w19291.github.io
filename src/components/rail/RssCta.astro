@@ -1,0 +1,15 @@
+---
+/** RSS subscribe call-to-action. */
+import SectionLabel from '../ui/SectionLabel.astro';
+import PillButton from '../ui/PillButton.astro';
+import { AUTHOR, SITE_CONFIG } from '../../config/site';
+import { UI } from '../../config/ui';
+---
+
+{SITE_CONFIG.rss && (
+  <section>
+    <SectionLabel as="h2" text={UI.rail.subscribe} />
+    <p class="m-0 mb-3 text-sm leading-relaxed text-fg-body">{UI.rail.subscribeText}</p>
+    <PillButton href={AUTHOR.links.rss} label={UI.rail.subscribeButton} icon="rss" size="sm" />
+  </section>
+)}

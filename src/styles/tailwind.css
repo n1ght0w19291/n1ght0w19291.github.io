@@ -1,0 +1,38 @@
+/*
+ * Tailwind v4 entry. The theme still comes from tailwind.config.mjs (tokens in
+ * src/styles/tokens/tailwind-theme.mjs), loaded through @config.
+ */
+@import 'tailwindcss';
+@config '../../tailwind.config.mjs';
+
+/* Dark mode follows the .dark class on <html>, as in v3. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * v4 text-* utilities also set a line-height from Tailwind's default theme; v3 left it inherited.
+ * `initial` makes these variables invalid, so line-height falls back to inheriting.
+ */
+:root {
+  --text-xs--line-height: initial;
+  --text-sm--line-height: initial;
+  --text-base--line-height: initial;
+  --text-lg--line-height: initial;
+  --text-xl--line-height: initial;
+  --text-2xl--line-height: initial;
+  --text-3xl--line-height: initial;
+}
+
+/* v3 defaults that v4 changed: border colour and button cursor. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border-default, currentColor);
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}

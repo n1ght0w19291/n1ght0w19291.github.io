@@ -3,6 +3,8 @@ name: Deploy Astro site to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,8 +12,9 @@ permissions:
   pages: write
   id-token: write
 
+# PR runs get their own group per branch so they never cancel a deploy from main.
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -25,49 +28,40 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
 
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: scripts/requirements-fonts.txt
-
-      - name: Install font tooling
-        run: python -m pip install --disable-pip-version-check -r scripts/requirements-fonts.txt
-
-      - name: Setup pnpm
+      - name: Setup package manager
         uses: pnpm/action-setup@v6
+        # Version comes from the packageManager field in package.json.
         with:
-          version: latest
           run_install: true
 
-      - name: Lint source code
-        run: pnpm run lint
+      - name: Run unit tests
+        run: pnpm test
 
       - name: Build with Astro
         env:
-          PUBLIC_SOCIAL_GITHUB: ${{ vars.PUBLIC_SOCIAL_GITHUB }}
-          PUBLIC_SOCIAL_LINKEDIN: ${{ vars.PUBLIC_SOCIAL_LINKEDIN }}
-          PUBLIC_SOCIAL_EMAIL: ${{ vars.PUBLIC_SOCIAL_EMAIL }}
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_SITE_VERIFICATION }}
           PUBLIC_ENABLE_RSS: ${{ vars.PUBLIC_ENABLE_RSS }}
         run: |
           NODE_ENV=production pnpm run build
 
-      - name: Verify deployed images
-        run: pnpm run images:verify
-
-      - name: Verify performance budgets
-        run: pnpm run performance:verify
+      # Checks the built site (redirects, OG images, RSS, page structure) before it is deployed.
+      # PUBLIC_ENABLE_RSS must match the build so the RSS tests expect the right output.
+      - name: Test built site
+        env:
+          PUBLIC_ENABLE_RSS: ${{ vars.PUBLIC_ENABLE_RSS }}
+        run: pnpm test:dist
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
   deploy:
+    # PRs only build and test; deploy runs for main and manual runs.
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

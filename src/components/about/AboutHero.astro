@@ -1,0 +1,57 @@
+---
+/**
+ * About page banner: the old blog's hero photo, as a short strip above the author header.
+ * Same scrim-and-white-text treatment as the home banner, but lower, so the résumé starts
+ * on the first screen. Drawn as a background so `position` decides the crop.
+ */
+interface Props {
+  src: string;
+  /** CSS background-position: which part of the photo survives the crop. */
+  position?: string;
+  label: string;
+}
+
+const { src, position = 'center 62%', label } = Astro.props;
+---
+
+<div class="about-hero">
+  <div class="art" role="img" aria-label="About page banner photo" style={`background-image: url(${src}); background-position: ${position}`} />
+  <div class="scrim" aria-hidden="true"></div>
+  <p class="label">{label}</p>
+</div>
+
+<style>
+  .about-hero {
+    position: relative;
+    overflow: hidden;
+    height: clamp(120px, 16vw, 180px);
+    background: var(--color-bg-subtle);
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-scrim);
+  }
+  /* Sits on the photo, so it stays white in both themes. */
+  .label {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-3);
+    margin: 0;
+    color: white;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+  }
+  @media (min-width: 1024px) {
+    .label {
+      left: var(--space-12);
+      bottom: var(--space-5);
+    }
+  }
+</style>

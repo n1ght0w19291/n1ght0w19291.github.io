@@ -1,0 +1,14 @@
+---
+import type { Post } from '../../lib/posts';
+import { UI } from '../../config/ui';
+
+interface Props {
+  post: Post;
+  readingTime?: boolean;
+  accent?: boolean;
+}
+
+const { post, readingTime = false, accent = false } = Astro.props;
+---
+
+{accent ? <b class="font-semibold text-accent">{post.category}</b> : post.category} · <time datetime={post.isoDate}>{post.dateText}</time>{readingTime && <> · {UI.count.minutes(post.readingMinutes)}</>}

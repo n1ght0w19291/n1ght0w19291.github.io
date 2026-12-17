@@ -1,0 +1,79 @@
+---
+/**
+ * About page, laid out like an article so it shares the theme's chapter language:
+ * author header, the intro from src/content/about.mdx, then numbered chapters
+ * (résumé sections from src/components/about/) with the chapter TOC
+ * in the right column. Chapter ids below must match the section headings' ids.
+ */
+import Layout from '../layouts/Layout.astro';
+import NavRail from '../components/rail/NavRail.astro';
+import ChapterToc from '../components/post/ChapterToc.astro';
+import BackToTop from '../components/post/BackToTop.astro';
+import Icon from '../components/ui/Icon.astro';
+import AboutHero from '../components/about/AboutHero.astro';
+import '../styles/article-prose.css';
+import { Content } from '../content/about.mdx';
+import { AUTHOR, SITE_CONFIG } from '../config/site';
+import { UI } from '../config/ui';
+
+const links = (
+  [
+    { href: AUTHOR.links.github, label: 'GitHub', icon: 'github', external: true },
+    { href: AUTHOR.links.linkedin, label: 'LinkedIn', icon: 'linkedin', external: true },
+    { href: AUTHOR.links.x, label: 'X', icon: 'x', external: true },
+    { href: AUTHOR.links.email, label: 'Email', icon: 'mail', external: false },
+    { href: AUTHOR.links.rss, label: 'RSS', icon: 'rss', external: false },
+  ] as const
+).filter((l) => l.href && (SITE_CONFIG.rss || l.label !== 'RSS'));
+
+/** Chapters for the TOC, in page order. Ids are set on the section headings. */
+const headings = [
+  { depth: 2, slug: 'education-title', text: UI.about.sections.education },
+  { depth: 2, slug: 'school-title', text: UI.about.sections.school },
+  { depth: 2, slug: 'certifications-title', text: UI.about.sections.certifications },
+  { depth: 2, slug: 'skills-title', text: UI.about.sections.skills },
+  { depth: 2, slug: 'experience-title', text: UI.about.sections.experience },
+];
+---
+
+<Layout variant="post" current="about" title={UI.about.title}>
+  <NavRail slot="left" variant="compact" />
+  <AboutHero src="/assets/images/sky.webp" label={UI.about.title} />
+  <article class="about-page px-4 lg:px-12">
+    <header class="about-header">
+      <img
+        src={AUTHOR.avatar}
+        alt={UI.author.avatarAlt(AUTHOR.name)}
+        width="88"
+        height="88"
+        class="about-header__avatar"
+      />
+      <div class="min-w-0">
+        <h1 class="m-0 text-3xl font-bold leading-tight tracking-tight text-fg">{AUTHOR.name}</h1>
+        <p class="m-0 mt-1.5 text-base text-fg-muted">{AUTHOR.role}</p>
+        <ul class="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+          {
+            links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  class="inline-flex min-h-chip items-center gap-2 rounded-full bg-bg-muted px-3.5 text-sm text-fg transition-colors duration-fast hover:text-accent"
+                  {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
+                >
+                  <Icon name={l.icon} size={15} />
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </header>
+
+    <div class="article-prose about-content" data-unnumbered>
+      <Content />
+    </div>
+  </article>
+  <BackToTop />
+  <ChapterToc slot="right" headings={headings} />
+</Layout>

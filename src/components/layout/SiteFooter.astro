@@ -1,0 +1,36 @@
+---
+/**
+ * Site footer: copyright, post license and theme credit, all set in FOOTER (config/site.ts).
+ */
+import { FOOTER } from '../../config/site';
+
+const year = new Date().getFullYear();
+const years = FOOTER.startYear && FOOTER.startYear < year ? `${FOOTER.startYear}–${year}` : `${year}`;
+const linkClass = 'underline hover:text-fg';
+---
+
+<footer
+  class="flex flex-wrap justify-between gap-3 border-t border-line px-4 py-[18px] text-xs text-fg-muted lg:px-6"
+>
+  <span>
+    Copyright &copy; {years} {FOOTER.owner}.{' '}
+    {
+      FOOTER.showCredit && (
+        <>
+          Built with{' '}
+          <a href="https://astro.build" target="_blank" rel="noopener noreferrer" class={linkClass}>Astro</a> &amp;{' '}
+          <a href="https://github.com/AndyWang505/astro-theme-chapter" target="_blank" rel="noopener noreferrer" class={linkClass}>Chapter</a>.
+        </>
+      )
+    }
+  </span>
+  {
+    FOOTER.license && (
+      <span>
+        Content licensed under{' '}
+        <a href={FOOTER.license.url} target="_blank" rel="noopener noreferrer" class={linkClass}>{FOOTER.license.name}</a>{' '}
+        unless otherwise noted.
+      </span>
+    )
+  }
+</footer>

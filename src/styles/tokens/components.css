@@ -1,0 +1,28 @@
+/*
+ * Layer 3 — component tokens.
+ * Sizes owned by one layout or component. Built from semantic tokens where possible.
+ *
+ * Breakpoints live in tailwind-theme.mjs (`breakpoints`, `centerBreakpoints`). Media queries
+ * cannot read CSS variables, so tokens.test.ts checks every query value in src/ against them.
+ */
+:root {
+  --header-height: 56px;
+  --rail-left-width: 280px;
+  --rail-right-width: 320px;
+  --toc-width: var(--rail-right-width); /* same as the list rail so the header does not shift between page types */
+  --content-measure: 720px;
+  --content-wide: 960px;
+  --control-height: 34px; /* header search pill, desktop category list rows */
+  --chip-height: 36px;
+  --tag-height: 28px;
+  --touch-target: 44px;
+  --icon-size-sm: 18px; /* header icon buttons (search, theme toggle) */
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --rail-left-width: 300px;
+    --rail-right-width: 360px;
+    --content-measure: 880px; /* ~46 CJK chars per line at 19px */
+  }
+}

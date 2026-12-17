@@ -1,0 +1,198 @@
+/**
+ * Interface text. Every visible string and accessible label in the theme comes from here,
+ * so translating the theme means editing this one file (and `LOCALE` below).
+ */
+
+/** `lang` on <html>, `og:locale`, and the locale used to format dates. */
+export const LOCALE = {
+  lang: 'en',
+  ogLocale: 'en_US',
+  dates: 'en-US',
+} as const;
+
+export const LANGUAGES = {
+  en: { lang: 'en', ogLocale: 'en_US', dates: 'en-US' },
+  'zh-TW': { lang: 'zh-TW', ogLocale: 'zh_TW', dates: 'zh-TW' },
+  'zh-CN': { lang: 'zh-CN', ogLocale: 'zh_CN', dates: 'zh-CN' },
+  ja: { lang: 'ja', ogLocale: 'ja_JP', dates: 'ja-JP' },
+  ko: { lang: 'ko', ogLocale: 'ko_KR', dates: 'ko-KR' },
+} as const;
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+export const UI = {
+  draft: 'Draft',
+  skipToContent: 'Skip to content',
+  callout: { note: 'Note', tip: 'Tip', warning: 'Warning' },
+  nav: {
+    label: 'Main',
+    mobileLabel: 'Main (mobile)',
+    home: 'Home',
+    posts: 'Posts',
+    categories: 'Categories',
+    tags: 'Tags',
+    projects: 'Projects',
+    about: 'About',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    leftRail: 'Sidebar',
+    rightRail: 'More',
+    breadcrumb: 'Breadcrumb',
+    siblings: 'Sibling posts',
+  },
+  theme: {
+    toggle: 'Toggle dark mode',
+  },
+  author: {
+    label: 'Author',
+    avatarAlt: (name: string) => `${name} avatar`,
+  },
+  count: {
+    posts: (n: number) => plural(n, 'post', 'posts'),
+    tags: (n: number) => plural(n, 'tag', 'tags'),
+    minutes: (n: number) => `${n} min`,
+  },
+  home: {
+    latest: 'Latest posts',
+    allPosts: 'All posts ›',
+    morePosts: 'More posts',
+    leadBadge: 'Latest',
+    read: 'Read ›',
+    seriesLabel: 'Series',
+    seriesPart: (tag: string, n: number) => `${tag} series · Part ${n}`,
+  },
+  list: {
+    posts: 'Posts',
+    allPosts: 'All posts',
+    page: (n: number) => `Posts, page ${n}`,
+    pageOf: (current: number, total: number) => `Page ${current} of ${total}`,
+    prev: '‹ Previous',
+    next: 'Next ›',
+    pagination: 'Pagination',
+  },
+  categories: {
+    title: 'Categories',
+    one: (name: string) => `Category: ${name}`,
+    all: 'All',
+    filter: 'Filter by category',
+    showAll: (n: number) => `Show all ${n} categories ›`,
+  },
+  tags: {
+    title: 'Tags',
+    one: (name: string) => `Tag: #${name}`,
+    showAll: (n: number) => `Show all ${n} tags ›`,
+    filter: 'Filter tags',
+    filterPlaceholder: 'Filter tags…',
+    noMatch: 'No matching tags.',
+    frequent: 'Frequent',
+    other: 'Other',
+  },
+  rail: {
+    random: 'Random posts',
+    shuffle: 'Shuffle',
+    archive: 'Archive',
+    subscribe: 'Subscribe',
+    subscribeText: 'Get new posts in your RSS reader.',
+    subscribeButton: 'Subscribe via RSS',
+  },
+  post: {
+    coverAlt: (title: string) => `${title} cover`,
+    updated: (date: string) => `(updated ${date})`,
+    readingTime: (n: number) => `${n} min read`,
+    chapters: (n: number) => plural(n, 'chapter', 'chapters'),
+    toc: 'Chapters',
+    tocNav: 'Chapters',
+    progress: 'Reading progress',
+    copyLink: 'Copy link',
+    copied: 'Copied',
+    copyFailed: 'Could not copy',
+    backToTop: 'Back to top',
+    siblingPrevious: 'Previous in this series',
+    siblingNext: 'Next in this series',
+    children: 'In this series',
+    /** Accessible name of the series list in the article's right column. */
+    seriesOf: (parent: string) => `${parent}: posts in this series`,
+    /** Link from a shortened series list to the parent post's full list. */
+    seriesAll: (n: number) => `All ${n} posts ›`,
+    licensePrefix: 'This post is licensed under',
+    licenseSuffix: '. Please credit the source when sharing.',
+    prevNext: 'Previous and next posts',
+    prev: '‹ Previous',
+    next: 'Next ›',
+    related: 'Related posts',
+    references: 'References',
+    furtherReading: 'Further reading',
+    /** Chip for the tags a compact list leaves out, e.g. "+4". */
+    moreTags: (n: number) => `+${n}`,
+    /** Accessible name of the # link that appears next to each heading. */
+    headingLink: 'Link to this section',
+    seriesPart: (tag: string, n: number, total: number) => `${tag} series · Part ${n} of ${total}`,
+  },
+  archive: {
+    overview: 'Writing overview',
+    kpiPosts: 'Posts',
+    kpiYears: 'Writing',
+    kpiYearsUnit: (n: number) => (n === 1 ? 'year' : 'years'),
+    kpiAvgRead: 'Avg. read',
+    kpiAvgReadUnit: 'min',
+    kpiBusiest: 'Most active',
+    other: 'Other',
+    chartTitle: 'Topics by year',
+    tableCaption: 'Posts per topic each year',
+    tableYear: 'Year',
+    tableTotal: 'Total',
+    describeYear: (year: number, total: number, parts: string) => `${year}: ${plural(total, 'post', 'posts')} (${parts})`,
+    preview: 'Post preview',
+    readPost: 'Read post ›',
+    /** Month label in the timeline gutter (1–12). */
+    month: (m: number) => new Date(2000, m - 1, 1).toLocaleString(LOCALE.dates, { month: 'short' }),
+  },
+  about: {
+    title: 'About',
+    topics: 'Topics',
+    stats: (posts: number, since: number) => `${posts === 1 ? '1 post' : `${posts} posts`} since ${since}`,
+    colophon: 'About this site',
+    builtWith: 'Built with',
+    license: 'Posts are licensed under',
+    feed: 'Follow new posts with the',
+    feedLink: 'RSS feed',
+    /** Headings of the résumé sections in components/about/, also used as the About page's chapter TOC. */
+    sections: {
+      education: '學歷',
+      school: '就學期間',
+      experience: '其他經歷',
+      certifications: '證照與檢定',
+      skills: 'Skills',
+    },
+    /** Screen-reader text for a score such as "855 分，滿分 990 分". */
+    certScore: (value: string, max: string, unit = '') => `${value} ${unit}，滿分 ${max} ${unit}`,
+    experience: {
+      showLess: '收起較早經歷',
+      showAll: (hidden: number) => `查看全部經歷（還有 ${hidden} 個時間點）`,
+      monthDay: (month: number, day: number) => `${month}月${day}日`,
+      yearMonth: (year: string, month: number) => `${year}年${month}月`,
+      rangeSeparator: '～',
+      listSeparator: '、',
+    },
+  },
+  project: {
+    title: 'Projects',
+    intro: 'Selected work in web development and collaboration.',
+    published: 'Published',
+  },
+  search: {
+    open: 'Search posts',
+    placeholder: 'Search posts, categories or tags…',
+    cancel: 'Cancel',
+    loading: 'Loading posts…',
+    loadError: 'Could not load posts.',
+    retry: 'Try again',
+    noResults: (q: string) => `No posts match “${q}”. Try another keyword.`,
+    results: (n: number) => plural(n, 'result', 'results'),
+    recent: 'Recent posts',
+    select: 'select',
+    openKey: 'open',
+    close: 'close',
+    total: (n: number) => `${plural(n, 'post', 'posts')} in total`,
+  },
+} as const;

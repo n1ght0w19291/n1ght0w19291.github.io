@@ -1,0 +1,90 @@
+---
+/**
+ * Parent post: every published child as a numbered index row, oldest first.
+ * Number | title | topics | date, with topics and date pinned right so short titles
+ * do not leave the row empty. Below 640px the topics drop under the title.
+ * At most VISIBLE_TOPICS topics show; the rest fold into a "+N" chip.
+ */
+import DraftBadge from '../ui/DraftBadge.astro';
+import { UI } from '../../config/ui';
+import { padChapter } from '../../lib/toc';
+import type { Post } from '../../lib/posts';
+
+interface Props {
+  posts: Post[];
+  parentId: string;
+}
+
+const { posts, parentId } = Astro.props;
+const children = [...posts].sort(
+  (a, b) => a.pubDate.valueOf() - b.pubDate.valueOf() || a.url.localeCompare(b.url)
+);
+const totalMinutes = children.reduce((sum, p) => sum + p.readingMinutes, 0);
+const VISIBLE_TOPICS = 3;
+---
+
+{
+  children.length > 0 && (
+    <section
+      data-child-list
+      class="mx-auto mt-10 max-w-measure pt-7 pb-30"
+      aria-labelledby="child-list-title"
+    >
+      <div class="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id="child-list-title" class="m-0 text-lg font-semibold text-fg">
+          {UI.post.children}
+        </h2>
+        <p class="m-0 text-xs tabular-nums text-fg-muted">
+          {UI.count.posts(children.length)} · {UI.count.minutes(totalMinutes)}
+        </p>
+      </div>
+      <ol class="m-0 list-none border-b border-line-muted p-0">
+        {children.map((post, i) => {
+          const topics = post.tags.filter((tag) => tag.toLowerCase() !== parentId.toLowerCase());
+          const hiddenTopics = topics.slice(VISIBLE_TOPICS);
+          return (
+            <li class="border-t border-line-muted">
+              <a
+                href={post.url.toLowerCase()}
+                class="group grid grid-cols-[2rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 py-3 sm:grid-cols-[2rem_minmax(0,1fr)_auto_auto] sm:gap-x-4"
+              >
+                <span class="col-start-1 row-start-1 text-xs font-semibold tabular-nums tracking-wide text-fg-muted transition-colors duration-fast group-hover:text-accent">
+                  {padChapter(i + 1)}
+                </span>
+                <span class="col-start-2 row-start-1 font-semibold text-fg transition-colors duration-fast group-hover:text-accent">
+                  {post.title}
+                  {import.meta.env.DEV && post.isDraft && (
+                    <span class="ml-2 align-middle">
+                      <DraftBadge isDraft={post.isDraft} />
+                    </span>
+                  )}
+                </span>
+                {topics.length > 0 && (
+                  <span class="col-start-2 row-start-2 flex flex-wrap gap-1.5 sm:col-start-3 sm:row-start-1 sm:justify-end">
+                    {topics.slice(0, VISIBLE_TOPICS).map((tag) => (
+                      <span class="inline-flex items-center rounded-full bg-bg-muted px-2 py-0.5 text-xs text-fg-body">
+                        {tag}
+                      </span>
+                    ))}
+                    {hiddenTopics.length > 0 && (
+                      <span
+                        class="inline-flex items-center rounded-full px-1 py-0.5 text-xs tabular-nums text-fg-muted"
+                        title={hiddenTopics.join(', ')}
+                      >
+                        <span aria-hidden="true">{UI.post.moreTags(hiddenTopics.length)}</span>
+                        <span class="sr-only">{hiddenTopics.join(', ')}</span>
+                      </span>
+                    )}
+                  </span>
+                )}
+                <span class="col-start-3 row-start-1 whitespace-nowrap text-right text-xs tabular-nums text-fg-muted sm:col-start-4">
+                  <time datetime={post.isoDate}>{post.dateText}</time>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )
+}

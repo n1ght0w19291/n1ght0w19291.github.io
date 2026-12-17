@@ -1,0 +1,15 @@
+---
+import { getPublishedEntries } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  return (await getPublishedEntries()).map((entry) => ({
+    params: { slug: entry.id.toLowerCase() },
+    props: { target: `/post/${entry.id.toLowerCase()}/` },
+  }));
+}
+
+const { target } = Astro.props;
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta http-equiv="refresh" content={`0;url=${target}`} /><link rel="canonical" href={target} /><title>Moved</title></head>
+<body><p>This page moved to <a href={target}>{target}</a>.</p></body></html>

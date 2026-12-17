@@ -1,0 +1,34 @@
+---
+/**
+ * Outlined pill action: "More posts", "Subscribe via RSS", "Copy link", pagination.
+ * Renders <a> when `href` is given, otherwise <button type="button">.
+ * Extra attributes (target, rel, data-*, aria-*) are passed through.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  href?: string;
+  label: string;
+  icon?: IconName;
+  size?: 'md' | 'sm';
+  /** Extra attributes are limited to data-* and aria-*; appearance comes from props. */
+  [attr: `data-${string}` | `aria-${string}`]: string | boolean | undefined;
+}
+
+const { href, label, icon, size = 'md', ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : 'button'}
+  class:list={[
+    'inline-flex items-center gap-2 rounded-full border border-line bg-transparent font-medium transition-colors duration-fast hover:bg-bg-muted',
+    size === 'md' ? 'min-h-touch px-6 text-sm' : 'min-h-10 px-4 text-sm',
+  ]}
+  {...rest}
+>
+  {icon && <Icon name={icon} size={14} />}
+  <span>{label}</span>
+</Tag>

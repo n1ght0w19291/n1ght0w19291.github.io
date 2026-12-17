@@ -1,0 +1,105 @@
+---
+/**
+ * Article footer: licence, previous/next (by publish date) and related posts.
+ */
+import { Image } from 'astro:assets';
+import PostMeta from '../ui/PostMeta.astro';
+import { FOOTER } from '../../config/site';
+import { UI } from '../../config/ui';
+import type { Post } from '../../lib/posts';
+
+interface Props {
+  prev?: Post;
+  next?: Post;
+  related: Post[];
+}
+
+const { prev, next, related } = Astro.props;
+---
+
+<footer class="mx-auto max-w-measure pb-14 pt-4">
+  {
+    FOOTER.license && (
+      <p class="m-0 mb-6 text-xs text-fg-muted">
+        {UI.post.licensePrefix}{' '}
+        <a href={FOOTER.license.url} target="_blank" rel="noopener license" class="text-fg hover:underline">{FOOTER.license.name}</a>
+        {UI.post.licenseSuffix}
+      </p>
+    )
+  }
+
+  {
+    (prev || next) && (
+      <nav aria-label={UI.post.prevNext} class="pn border-y border-line">
+        {prev ? (
+          <a href={prev.url} class="pn-prev group block py-4">
+            <small class="block text-xs text-fg-muted">{UI.post.prev}</small>
+            <span class="mt-1 block font-semibold text-fg group-hover:text-accent">{prev.title}</span>
+          </a>
+        ) : (
+          <span class="pn-prev" />
+        )}
+        {next && (
+          <a href={next.url} class="pn-next group block py-4">
+            <small class="block text-xs text-fg-muted">{UI.post.next}</small>
+            <span class="mt-1 block font-semibold text-fg group-hover:text-accent">{next.title}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section aria-label={UI.post.related}>
+        <h2 class="m-0 mb-1 mt-9 text-sm font-semibold text-fg">{UI.post.related}</h2>
+        {related.map((p) => (
+          <a href={p.url} class="group flex items-center gap-3.5 border-b border-line-muted py-3">
+            {p.cover && (
+              <span class="block w-[72px] shrink-0 overflow-hidden rounded-md bg-bg-subtle">
+                <Image src={p.cover} alt="" width={144} height={90} format="webp" quality={80} loading="lazy" class="aspect-[16/10] w-full object-cover" />
+              </span>
+            )}
+            <span class="min-w-0">
+              <small class="block text-xs text-fg-muted">
+                <PostMeta post={p} />
+              </small>
+              <b class="mt-1 block text-sm font-semibold leading-normal text-fg group-hover:text-accent">{p.title}</b>
+            </span>
+          </a>
+        ))}
+      </section>
+    )
+  }
+</footer>
+
+<style>
+  .pn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pn-next {
+    border-top: 1px solid var(--color-border-muted);
+  }
+  .pn-prev:empty {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .pn {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pn-prev:empty {
+      display: block;
+    }
+    .pn-prev {
+      padding-right: var(--space-5);
+    }
+    .pn-next {
+      grid-column: 2;
+      border-top: 0;
+      border-left: 1px solid var(--color-border-muted);
+      padding-left: var(--space-5);
+      text-align: right;
+    }
+  }
+</style>

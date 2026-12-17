@@ -1,0 +1,15 @@
+---
+import { UI } from '../../config/ui';
+
+interface Props {
+  isDraft: boolean;
+}
+
+const { isDraft } = Astro.props;
+---
+
+{import.meta.env.DEV && isDraft && (
+  <span data-draft-badge class="inline-flex items-center rounded-full bg-accent/10 px-2 py-0.5 text-xs font-semibold leading-none text-accent">
+    {UI.draft}
+  </span>
+)}

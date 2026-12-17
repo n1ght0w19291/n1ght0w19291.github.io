@@ -1,0 +1,23 @@
+---
+/**
+ * Category filter row above a post list (from 1024px; below that the rail's sticky
+ * category bar does the same job). "All" is the category index.
+ */
+import Chip from '../ui/Chip.astro';
+import { getCategoryCounts, getTopLevelPosts } from '../../lib/posts';
+import { UI } from '../../config/ui';
+
+interface Props {
+  /** Current category name; empty means "All". */
+  current?: string;
+}
+
+const { current } = Astro.props;
+const [counts, posts] = await Promise.all([getCategoryCounts(), getTopLevelPosts()]);
+const items = [{ name: UI.categories.all, count: posts.length, href: '/archive/category/' }, ...counts];
+const isCurrent = (name: string) => (current ? name === current : name === UI.categories.all);
+---
+
+<nav aria-label={UI.categories.filter} class="hidden flex-wrap gap-2 border-b border-line-muted py-4 lg:flex">
+  {items.map((i) => <Chip href={i.href} label={i.name} count={i.count} active={isCurrent(i.name)} />)}
+</nav>

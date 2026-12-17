@@ -1,0 +1,22 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import NavRail from '../../../components/rail/NavRail.astro';
+import HomeRightRail from '../../../components/rail/HomeRightRail.astro';
+import FeedHeader from '../../../components/home/FeedHeader.astro';
+import CategoryFilter from '../../../components/post-list/CategoryFilter.astro';
+import PostGrid from '../../../components/post-list/PostGrid.astro';
+import { getTopLevelPosts } from '../../../lib/posts';
+import { UI } from '../../../config/ui';
+
+const posts = await getTopLevelPosts();
+---
+
+<Layout variant="list" current="category" title={UI.categories.title}>
+  <NavRail slot="left" mobileCategories allHref="/archive/category/" />
+  <div class="px-4 pb-12 lg:px-10 wide:px-12">
+    <FeedHeader as="h1" title={UI.categories.title} count={posts.length} />
+    <CategoryFilter />
+    <PostGrid posts={posts} />
+  </div>
+  <HomeRightRail slot="right" />
+</Layout>

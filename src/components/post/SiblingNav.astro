@@ -1,0 +1,30 @@
+---
+import { UI } from '../../config/ui';
+import type { Post } from '../../lib/posts';
+
+interface Props {
+  previous?: Post;
+  next?: Post;
+}
+
+const { previous, next } = Astro.props;
+---
+
+{
+  (previous || next) && (
+    <nav aria-label={UI.nav.siblings} class="mx-auto mt-8 max-w-measure border-y border-line-muted">
+      {previous && (
+        <a href={previous.url.toLowerCase()} class="group block py-3">
+          <small class="block text-xs text-fg-muted">{UI.post.siblingPrevious}</small>
+          <span class="mt-1 block font-semibold text-fg group-hover:text-accent">{previous.title}</span>
+        </a>
+      )}
+      {next && (
+        <a href={next.url.toLowerCase()} class="group block border-t border-line-muted py-3">
+          <small class="block text-xs text-fg-muted">{UI.post.siblingNext}</small>
+          <span class="mt-1 block font-semibold text-fg group-hover:text-accent">{next.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

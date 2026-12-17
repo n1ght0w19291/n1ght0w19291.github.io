@@ -1,0 +1,31 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import NavRail from '../components/rail/NavRail.astro';
+import HomeRightRail from '../components/rail/HomeRightRail.astro';
+import FeedHeader from '../components/home/FeedHeader.astro';
+import PostGrid from '../components/post-list/PostGrid.astro';
+import FeedPager from '../components/post-list/FeedPager.astro';
+import { getTopLevelPosts, type Post } from '../lib/posts';
+import { PAGE_SIZE } from '../config/pagination';
+import { UI } from '../config/ui';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  // Page 1 is the home page; skip /1/ so it is not a duplicate of /.
+  return paginate(await getTopLevelPosts(), { pageSize: PAGE_SIZE }).filter(({ props }) => props.page.currentPage > 1);
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<Post> };
+const prevHref = page.currentPage === 2 ? '/' : page.url.prev;
+---
+
+<Layout variant="list" current="home" title={UI.list.page(page.currentPage)}>
+  <NavRail slot="left" mobileAuthor mobileCategories />
+  <div class="px-4 lg:px-10 wide:px-12">
+    <h1 class="sr-only">{UI.list.page(page.currentPage)}</h1>
+    <FeedHeader title={UI.list.posts} />
+    <PostGrid posts={page.data} />
+    <FeedPager prevHref={prevHref} nextHref={page.url.next} page={{ current: page.currentPage, total: page.lastPage }} />
+  </div>
+  <HomeRightRail slot="right" />
+</Layout>

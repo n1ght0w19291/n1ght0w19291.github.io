@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../../layouts/Layout.astro';
+import NavRail from '../../../components/rail/NavRail.astro';
+import HomeRightRail from '../../../components/rail/HomeRightRail.astro';
+import FeedHeader from '../../../components/home/FeedHeader.astro';
+import PostGrid from '../../../components/post-list/PostGrid.astro';
+import { getSortedPosts, getTagCounts } from '../../../lib/posts';
+import { archivePaths } from '../../../lib/posts-core';
+import { UI } from '../../../config/ui';
+
+export const getStaticPaths = (async () => {
+  const counts = await getTagCounts();
+  return archivePaths(counts, 'tag');
+}) satisfies GetStaticPaths;
+
+const { name } = Astro.props as { name: string };
+const posts = (await getSortedPosts()).filter((p) => p.tags.includes(name));
+---
+
+<Layout variant="list" current="tags" title={UI.tags.one(name)}>
+  <NavRail slot="left" currentTags={[name]} />
+  <div class="px-4 pb-12 lg:px-10 wide:px-12">
+    <nav aria-label={UI.nav.breadcrumb} class="flex gap-1.5 pt-6 text-sm text-fg-muted lg:pt-8">
+      <a href="/archive/tag/" class="hover:text-accent">{UI.tags.title}</a>
+      <span aria-hidden="true">›</span>
+      <span class="text-fg">#{name}</span>
+    </nav>
+    <FeedHeader as="h1" title={UI.tags.one(name)} count={posts.length} />
+    <PostGrid posts={posts} />
+  </div>
+  <HomeRightRail slot="right" archiveOnly />
+</Layout>

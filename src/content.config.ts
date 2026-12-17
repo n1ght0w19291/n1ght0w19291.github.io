@@ -1,57 +1,40 @@
-import { createRequire } from "node:module";
-import { defineCollection } from "astro:content";
-import { z } from "astro/zod";
-import { SITE } from "@/config";
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
+import { glob } from 'astro/loaders';
+import { LANGUAGES } from './config/ui';
 
-const loadAstroModule = createRequire(import.meta.url);
-const { glob } = loadAstroModule("astro/loaders");
-
-export const BLOG_PATH = "src/data/blog";
-export const PROJECT_PATH = "src/data/project";
-
-const resourceLinkSchema = z.object({
-  title: z.string().optional(),
-  url: z
-    .string()
-    .url()
-    .refine(url => /^https?:\/\//i.test(url), {
-      message: "Resource URLs must use HTTP or HTTPS",
-    }),
-});
+const languageKeys = Object.keys(LANGUAGES) as [keyof typeof LANGUAGES, ...(keyof typeof LANGUAGES)[]];
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH}` }),
-  schema: ({ image }) =>
-    z.object({
-      author: z.string().default(SITE.author),
-      pubDatetime: z.date(),
-      modDatetime: z.date().optional().nullable(),
-      title: z.string(),
-      featured: z.boolean().optional(),
-      draft: z.boolean().optional(),
-      tags: z.array(z.string()).default(["others"]),
-      ogImage: image().or(z.string()).optional(),
-      description: z.string(),
-      canonicalURL: z.string().optional(),
-      timezone: z.string().optional(),
-      parentPost: z.string().optional(),
-      references: z.array(resourceLinkSchema).optional(),
-      furtherReading: z.array(resourceLinkSchema).optional(),
-    }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+  // Type-check frontmatter using a schema
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    // Transform string to Date object
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    heroImage: z.string().optional(),
+    tags: z.array(z.string()).default(['unsorted']),
+    isDraft: z.boolean().default(false),
+    category: z.string().default('unsorted'),
+    lang: z.enum(languageKeys).optional(),
+    parentPost: z.string().optional(),
+    references: z.array(z.object({ title: z.string().optional(), url: z.string() })).optional(),
+    furtherReading: z.array(z.object({ title: z.string().optional(), url: z.string() })).optional(),
+  }),
 });
 
 const projects = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: `./${PROJECT_PATH}` }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      description: z.string(),
-      pubDatetime: z.date(),
-      coverImage: image().optional(),
-      ogImage: image().or(z.string()).optional(),
-      tags: z.array(z.string()).default([]),
-      draft: z.boolean().optional(),
-    }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+  schema: ({ image }) => z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    cover: image(),
+    tags: z.array(z.string()).default([]),
+    isDraft: z.boolean().default(false),
+  }),
 });
 
 export const collections = { blog, projects };

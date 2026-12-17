@@ -1,0 +1,51 @@
+---
+/**
+ * Link lists after the article body: the post's `references` and `furtherReading` frontmatter.
+ * Each list is left out when empty; a link without a title shows its URL.
+ */
+import { UI } from '../../config/ui';
+
+interface Link {
+  title?: string;
+  url: string;
+}
+
+interface Props {
+  references?: Link[];
+  furtherReading?: Link[];
+}
+
+const { references = [], furtherReading = [] } = Astro.props;
+const lists = [
+  { id: 'references-heading', heading: UI.post.references, links: references },
+  { id: 'further-reading-heading', heading: UI.post.furtherReading, links: furtherReading },
+].filter((list) => list.links.length > 0);
+---
+
+{
+  lists.length > 0 && (
+    <div class="mx-auto max-w-measure pt-6">
+      {lists.map((list) => (
+        <section aria-labelledby={list.id} class="mt-6">
+          <h2 id={list.id} class="m-0 mb-1 text-sm font-semibold text-fg">
+            {list.heading}
+          </h2>
+          <ol class="m-0 list-none p-0">
+            {list.links.map((link) => (
+              <li class="border-b border-line-muted py-2.5 text-sm">
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="break-words text-fg-body transition-colors duration-fast hover:text-accent"
+                >
+                  {link.title || link.url}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  )
+}

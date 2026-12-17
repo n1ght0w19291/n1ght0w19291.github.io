@@ -1,0 +1,69 @@
+---
+/**
+ * Article page: left nav rail (from 1440px), article (720px measure) and a right column:
+ * the chapter TOC, or for articles without one the series list (child posts), only the buttons
+ * (parent posts, whose body already lists their children) or related posts (anything else).
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from './Layout.astro';
+import { UI } from '../config/ui';
+import NavRail from '../components/rail/NavRail.astro';
+import PostHeader from '../components/post/PostHeader.astro';
+import SeriesNav from '../components/post/SeriesNav.astro';
+import PostCover from '../components/post/PostCover.astro';
+import PostBody from '../components/post/PostBody.astro';
+import PostFooter from '../components/post/PostFooter.astro';
+import ChapterToc from '../components/post/ChapterToc.astro';
+import SiblingNav from '../components/post/SiblingNav.astro';
+import ChildList from '../components/post/ChildList.astro';
+import BackToTop from '../components/post/BackToTop.astro';
+import ResourceLinks from '../components/post/ResourceLinks.astro';
+import SeriesRail from '../components/post/SeriesRail.astro';
+import { getChildrenPosts, getParentPost, getPrevNext, getRelatedPosts, getSeriesOf, getSiblingPosts } from '../lib/posts';
+import { toPost } from '../lib/posts-core';
+import { buildChapters } from '../lib/toc';
+import { THEME } from '../config/theme';
+
+interface Props {
+  entry: CollectionEntry<'blog'>;
+}
+
+const { entry } = Astro.props;
+const post = toPost(entry);
+const isChild = Boolean(entry.data.parentPost);
+const { headings } = await render(entry);
+const chapters = buildChapters(headings);
+const [{ prev, next }, related, series, parent, siblings, children] = await Promise.all([
+  getPrevNext(entry.id),
+  getRelatedPosts(entry.id, THEME.posts.relatedCount),
+  getSeriesOf(post),
+  getParentPost(entry.id),
+  getSiblingPosts(entry.id),
+  getChildrenPosts(entry.id),
+]);
+// The parent's full child list, for the series column of articles without a TOC.
+const seriesPosts = parent && entry.data.parentPost ? await getChildrenPosts(entry.data.parentPost) : [];
+---
+
+<Layout variant="post" current="posts" title={post.title} description={post.description} image={post.cover ?? `/og/post/${post.slug.toLowerCase()}.png`} lang={post.lang}
+  article={{ headline: post.title, publishedTime: post.pubDate, modifiedTime: post.updatedDate, tags: post.tags }}>
+  <NavRail slot="left" variant="compact" currentCategory={post.category} currentTags={post.tags} />
+  <article class="px-4 lg:px-12">
+    <PostHeader post={post} chapterCount={chapters.length} parent={parent} />
+    <SeriesNav series={series} current={post} />
+    <PostCover src={post.cover} alt={UI.post.coverAlt(post.title)} />
+    <PostBody><slot /></PostBody>
+    <ResourceLinks references={entry.data.references} furtherReading={entry.data.furtherReading} />
+    <ChildList posts={children} parentId={entry.id} />
+    <SiblingNav previous={siblings.previous} next={siblings.next} />
+    <PostFooter prev={isChild ? undefined : prev} next={isChild ? undefined : next} related={related} />
+  </article>
+  <BackToTop />
+  {
+    chapters.length >= 2 ? (
+      <ChapterToc slot="right" headings={headings} />
+    ) : (
+      <SeriesRail slot="right" current={post} parent={parent} series={seriesPosts} related={children.length > 0 ? [] : related} />
+    )
+  }
+</Layout>

@@ -1,0 +1,61 @@
+---
+/**
+ * Copy link and back-to-top buttons for the article's right column (chapter TOC or series rail).
+ * Behaviour comes from src/scripts/toc.ts, bound to the surrounding [data-toc] element.
+ */
+import Icon from '../ui/Icon.astro';
+import { UI } from '../../config/ui';
+---
+
+<button type="button" class="act" data-copy-link>
+  <Icon name="link" size={13} />
+  <span data-copy-label>{UI.post.copyLink}</span>
+</button>
+<a href="#main" class="act" data-back-top data-no-swup>
+  <span class="lift" aria-hidden="true"><Icon name="arrow-up" size={13} /></span>
+  {UI.post.backToTop}
+</a>
+
+<style>
+  .act {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-full);
+    background: transparent;
+    font-size: var(--text-xs);
+    color: var(--color-fg-default);
+    transition: background var(--duration-fast);
+  }
+  .act:hover {
+    background: var(--color-bg-muted);
+  }
+  /* Back to top: the arrow nudges up on hover and launches on click (scripts/toc.ts adds .launch). */
+  .lift {
+    display: inline-flex;
+    transition: translate var(--duration-fast) var(--ease-standard);
+  }
+  .act:hover .lift {
+    translate: 0 -2px;
+  }
+  .act.launch .lift {
+    animation: lift-off 460ms var(--ease-standard);
+  }
+  @keyframes lift-off {
+    40% {
+      translate: 0 -10px;
+      opacity: 0;
+    }
+    41% {
+      translate: 0 8px;
+      opacity: 0;
+    }
+    100% {
+      translate: 0 0;
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,0 +1,9 @@
+---
+/**
+ * Header search: pill (>=1024px) / icon (<1024px) trigger and the glass search dialog (components/Search.tsx).
+ */
+import Search from '../Search';
+import { THEME } from '../../config/theme';
+---
+
+<Search client:load recentCount={THEME.posts.searchRecentCount} />
