@@ -68,6 +68,16 @@ describe('drafts stay out of the production build', () => {
     expect(sitemap).not.toMatch(/\/post\/testing\//);
   });
 
+  it('no image a draft embeds is emitted to _astro', () => {
+    const shipped = readdirSync(join(dist, '_astro'));
+    const draftImages = draftFiles.flatMap((p) =>
+      [...readFileSync(p, 'utf8').matchAll(/!\[[^\]]*\]\(<?([^)>\s]+\.(?:png|jpe?g|gif|webp|avif))/gi)]
+        .map((m) => decodeURIComponent(m[1]).split('/').pop()!.replace(/\.[^.]+$/, '')),
+    );
+    expect(draftImages.length).toBeGreaterThan(0);
+    expect(shipped.filter((f) => draftImages.some((name) => f.startsWith(`${name}.`)))).toEqual([]);
+  });
+
   it('a draft that renders a Draft badge in dev ships no badge in production', () => {
     const html = page('/post/picoctf/msb/')!;
     expect(html).not.toMatch(/data-draft-badge/);

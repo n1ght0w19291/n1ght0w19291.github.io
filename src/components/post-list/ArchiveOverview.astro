@@ -37,7 +37,11 @@ const rows = years.map((year) => {
   return { year, total: inYear.length, segments };
 });
 const max = Math.max(1, ...rows.map((r) => r.total));
-const totals = series.map((name) => ({ name, slot: slotOf(name), count: posts.filter((p) => themeOf(p) === name).length }));
+// Themes with no published posts (e.g. only drafts) are left out of the legend and table;
+// slots still come from the full series so colours stay stable.
+const totals = series
+  .map((name) => ({ name, slot: slotOf(name), count: posts.filter((p) => themeOf(p) === name).length }))
+  .filter((t) => t.count > 0);
 
 const busiest = rows.reduce((a, b) => (b.total > a.total ? b : a), rows[0]);
 const avgMinutes = posts.length ? Math.round(posts.reduce((n, p) => n + p.readingMinutes, 0) / posts.length) : 0;
@@ -109,7 +113,7 @@ const describe = (r: (typeof rows)[number]) =>
       <thead>
         <tr>
           <th scope="col">{UI.archive.tableYear}</th>
-          {series.map((name) => <th scope="col">{name}</th>)}
+          {totals.map((t) => <th scope="col">{t.name}</th>)}
           <th scope="col">{UI.archive.tableTotal}</th>
         </tr>
       </thead>
@@ -118,8 +122,8 @@ const describe = (r: (typeof rows)[number]) =>
           rows.map((r) => (
             <tr>
               <th scope="row">{r.year}</th>
-              {series.map((name) => (
-                <td>{r.segments.find((s) => s.name === name)?.count ?? 0}</td>
+              {totals.map((t) => (
+                <td>{r.segments.find((s) => s.name === t.name)?.count ?? 0}</td>
               ))}
               <td>{r.total}</td>
             </tr>
@@ -269,6 +273,7 @@ const describe = (r: (typeof rows)[number]) =>
   }
   .total {
     text-align: right;
+    white-space: nowrap;
     color: var(--color-fg-muted);
   }
   .track {
