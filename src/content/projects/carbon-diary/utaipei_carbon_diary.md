@@ -1,6 +1,7 @@
 ---
 title: 'Carbon Diary'
-description: '減碳系統團隊專案紀錄'
+description: '記錄學生自備環保餐具次數的減碳系統；負責前端開發與後續維護。'
+period: '2024.08 ~ 2025.07'
 cover: '../../../assets/images/projects/utaipei_carbon_diary/carbon_img.png'
 pubDate: 2025-08-25T18:00:00+08:00
 tags: ['UTaipei', 'Frontend']

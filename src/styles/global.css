@@ -16,7 +16,9 @@
 /* Element resets sit in the base layer so Tailwind utilities (utilities layer) override them. */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  /* Reserve the scrollbar's width on every page, so short pages (no scrollbar) do not lay out
+     15px wider and shift the header and rails on page change. */
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
   body {
     margin: 0;
     background: var(--color-bg-default);

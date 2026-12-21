@@ -25,7 +25,8 @@ const date = formatLongDate(project.data.pubDate);
     <header class="mx-auto max-w-measure pt-6 lg:pt-12">
       <h1 class="m-0 text-3xl font-bold leading-tight tracking-tight text-fg">{project.data.title}</h1>
       {import.meta.env.DEV && project.data.isDraft && <DraftBadge isDraft={project.data.isDraft} />}
-      <p class="m-0 mt-2 text-base leading-relaxed text-fg-body">{project.data.description}</p>
+      {project.data.period && <p class="m-0 mt-2 text-sm tabular-nums text-fg-muted">{project.data.period}</p>}
+      <p class="m-0 mt-3 text-base leading-relaxed text-fg-body">{project.data.description}</p>
       <p class="m-0 mt-4 text-sm tabular-nums text-fg-muted">
         <span>{UI.project.published}:</span> <time datetime={project.data.pubDate.toISOString()}>{date}</time>
       </p>

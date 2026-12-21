@@ -48,6 +48,8 @@ const projects = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     cover: image(),
+    /** Project period as shown on the About page, e.g. '2024.07 ~ 2025.09'. */
+    period: z.string().optional(),
     tags: z.array(z.string()).default([]),
     isDraft: z.boolean().default(false),
   }),

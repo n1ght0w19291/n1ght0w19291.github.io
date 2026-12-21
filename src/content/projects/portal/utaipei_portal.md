@@ -1,6 +1,7 @@
 ---
 title: 'Portal'
-description: '請假系統團隊專案紀錄'
+description: '學生請假系統；上線一年後加入維護團隊，負責前端開發與日常維運。'
+period: '2024.07 ~ 2025.09'
 cover: '../../../assets/images/projects/utaipei_portal/portal_img.png'
 pubDate: 2025-08-25T18:00:00+08:00
 tags: ['UTaipei', 'Frontend', 'Maintainer']

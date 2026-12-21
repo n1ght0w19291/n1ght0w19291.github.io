@@ -174,20 +174,20 @@ const grouped = orderedCategories.map(cat => ({
 }));
 ---
 
-<div class="not-prose card-base mb-6 overflow-hidden">
+<div class="not-prose mb-6 overflow-hidden">
   <!-- event header -->
-  <div class="flex items-baseline justify-between px-2 py-4">
-    <span class="font-bold text-base text-black/85 dark:text-white/85 transition truncate min-w-0">
+  <div class="flex items-baseline justify-between py-4">
+    <span class="font-bold text-base text-fg truncate min-w-0">
       {event}
     </span>
     <div class="flex items-baseline gap-3 shrink-0 pl-3">
       {rank != null && (
-        <span class="text-xs text-black/50 dark:text-white/40 transition tabular-nums">
+        <span class="text-xs text-fg-muted tabular-nums">
           Rank: #{rank}
           {total != null ? ` / ${total}` : ""}
         </span>
       )}
-      <span class="text-xs text-black/25 dark:text-white/25 transition tabular-nums">
+      <span class="text-xs text-fg-muted tabular-nums">
         {challenges.length} challs
       </span>
     </div>
@@ -198,6 +198,8 @@ const grouped = orderedCategories.map(cat => ({
       const { hue, chroma, label } = getCategoryStyle(cat);
       const color = `oklch(0.62 ${chroma} ${hue})`;
       const colorFaint = `oklch(0.62 ${chroma} ${hue} / 0.07)`;
+      // Label text needs 4.5:1 at 11px, so it takes a darker step in light and a lighter one in dark.
+      const labelVars = `--cat-hue: ${hue}; --cat-chroma: ${chroma}`;
       return (
         <div>
           <!-- category header -->
@@ -206,12 +208,12 @@ const grouped = orderedCategories.map(cat => ({
             style={`background: ${colorFaint}; border-left: 2px solid ${color}; border-radius: 0.25rem`}
           >
             <span
-              class="text-[0.7rem] font-bold uppercase tracking-widest transition"
-              style={`color: ${color}`}
+              class="cat-label text-[0.7rem] font-bold uppercase tracking-widest"
+              style={labelVars}
             >
               {label}
             </span>
-            <span class="text-[0.7rem] text-black/25 dark:text-white/25 transition">
+            <span class="text-[0.7rem] tabular-nums text-fg-muted">
               {items.length}
             </span>
           </div>
@@ -223,7 +225,7 @@ const grouped = orderedCategories.map(cat => ({
               return (
                 <li class="flex items-center gap-3 px-6 py-1.5">
                   <span
-                    class="w-1 h-1 rounded-full shrink-0 opacity-30 transition"
+                    class="w-1 h-1 rounded-full shrink-0 opacity-30"
                     style={`background: ${color}`}
                   />
                   <a
@@ -232,7 +234,7 @@ const grouped = orderedCategories.map(cat => ({
                     class="no-styling flex-1 min-w-0 truncate text-sm leading-snug text-accent underline decoration-dashed decoration-1 underline-offset-4"
                   >
                     {c.difficulty && (
-                      <span class="text-[0.7rem] text-black/35 dark:text-white/35 mr-1">
+                      <span class="text-[0.7rem] text-fg-muted mr-1">
                         [{c.difficulty}]
                       </span>
                     )}
@@ -243,7 +245,7 @@ const grouped = orderedCategories.map(cat => ({
                       href={c.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="no-styling text-[0.7rem] text-accent opacity-40 shrink-0 leading-none"
+                      class="no-styling text-[0.7rem] text-fg-muted shrink-0 leading-none transition-colors duration-fast hover:text-accent"
                     >
                       ↗
                     </a>
@@ -257,3 +259,12 @@ const grouped = orderedCategories.map(cat => ({
     })}
   </div>
 </div>
+
+<style>
+  .cat-label {
+    color: oklch(0.5 var(--cat-chroma) var(--cat-hue));
+  }
+  :global(html.dark) .cat-label {
+    color: oklch(0.74 var(--cat-chroma) var(--cat-hue));
+  }
+</style>

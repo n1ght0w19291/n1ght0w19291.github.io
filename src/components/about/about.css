@@ -64,7 +64,8 @@
 
 /*
  * Motto: pure type, no rule or fill. Set one step above body text inside CJK corner brackets;
- * the opening bracket hangs into the margin so the words line up with the text below.
+ * from md up the opening bracket hangs into the margin so the words line up with the text below.
+ * Phones keep it inline: their 16px page padding is narrower than the bracket.
  */
 .about-content > blockquote {
   margin: 0 0 var(--space-4);
@@ -91,7 +92,12 @@
 
 .about-content > blockquote p::before {
   content: '\300C'; /* left corner bracket */
-  margin-left: -1em;
+}
+
+@media (min-width: 768px) {
+  .about-content > blockquote p::before {
+    margin-left: -1em;
+  }
 }
 
 .about-content > blockquote p::after {
