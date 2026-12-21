@@ -30,6 +30,7 @@ import { UI } from "../../config/ui";
                   <time datetime={cert.date.iso}>{cert.date.label}</time>
                 </span>
               )}
+              {cert.detail && <span class="about-sub">{cert.detail}</span>}
             </span>
 
             {cert.result.kind === "pass" ? (
@@ -78,9 +79,14 @@ import { UI } from "../../config/ui";
 </section>
 
 <style>
+  /*
+   * Every column is top-aligned, like every other About row, so the space under the
+   * hairline is the same above the label, the name and the result. Baseline alignment
+   * would let the large score numeral rise into that space.
+   */
   .cert-row__body {
     flex-direction: row;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-2) var(--space-8);
   }
@@ -104,10 +110,12 @@ import { UI } from "../../config/ui";
     white-space: nowrap;
   }
 
+  /* line-height: 1 drops the extra leading, so the numeral's top lines up with the name's. */
   .cert-row__score strong {
     color: var(--about-ink);
     font-size: var(--text-xl);
     font-weight: 700;
+    line-height: 1;
   }
 
   .cert-row__max {
@@ -118,11 +126,10 @@ import { UI } from "../../config/ui";
     margin-left: 0.25rem;
   }
 
+  /* The check sits inline with the text, nudged onto its x-height. */
   .cert-row__pass {
-    display: inline-flex;
+    display: inline-block;
     flex-shrink: 0;
-    align-items: center;
-    gap: 0.35rem;
     color: var(--about-ink);
     font-size: var(--text-sm);
     font-weight: 600;
@@ -130,7 +137,10 @@ import { UI } from "../../config/ui";
   }
 
   .cert-row__pass svg {
+    display: inline-block;
+    margin-right: 0.35rem;
     color: var(--about-accent);
+    vertical-align: -0.15em;
   }
 
   .sr-only {
