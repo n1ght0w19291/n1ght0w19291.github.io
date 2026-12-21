@@ -1,7 +1,19 @@
-import PropTypes from "prop-types";
 import { educationData } from "../../data/about/education.js";
 import { UI } from "../../config/ui";
 
+/**
+ * @typedef {object} Education
+ * @property {string} id
+ * @property {string} name
+ * @property {string} [englishName]
+ * @property {string} department
+ * @property {string} [englishDepartment]
+ * @property {string} status
+ * @property {string} period
+ * @property {string} img
+ */
+
+/** @param {{ edu: Education }} props */
 export const EducationCard = ({ edu }) => {
   return (
     <li className="about-row education-row">
@@ -28,19 +40,6 @@ export const EducationCard = ({ edu }) => {
       </div>
     </li>
   );
-};
-
-EducationCard.propTypes = {
-  edu: PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    name: PropTypes.string.isRequired,
-    englishName: PropTypes.string,
-    department: PropTypes.string.isRequired,
-    englishDepartment: PropTypes.string,
-    status: PropTypes.string.isRequired,
-    period: PropTypes.string.isRequired,
-    img: PropTypes.string.isRequired,
-  }).isRequired,
 };
 
 export const EducationTimeline = () => {

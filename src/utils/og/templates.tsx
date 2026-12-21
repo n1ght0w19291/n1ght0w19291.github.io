@@ -39,7 +39,8 @@ function frame(children: Node[]): Node {
       position: 'absolute', top: 0, left: 0, width: 1200, height: 630, display: 'flex',
       backgroundImage: `radial-gradient(circle at 82% 16%, ${colors.glow} 0%, rgba(0,102,204,0.06) 34%, rgba(255,255,255,0) 62%)`,
     }} />
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100%', padding: `64px ${PAD_X}px` }}>
+    {/* Positioned so it paints above the absolute grid and glow layers, as browsers stack them. */}
+    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100%', padding: `64px ${PAD_X}px` }}>
       {children}
     </div>
   </div>;

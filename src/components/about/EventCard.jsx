@@ -1,4 +1,3 @@
-import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
 import { UI } from "../../config/ui";
 
@@ -32,6 +31,21 @@ function formatPeriod(period) {
   return formatRange(period);
 }
 
+/**
+ * @typedef {object} EventRange
+ * @property {string} start
+ * @property {string} [end]
+ */
+
+/**
+ * @typedef {object} Event
+ * @property {string} title
+ * @property {{ start?: string, end?: string, precision?: "day" | "month", ranges?: EventRange[] }} [period]
+ * @property {string} [result]
+ * @property {string} [note]
+ */
+
+/** @param {{ event: Event }} props */
 function EventCard({ event }) {
   const cardRef = useRef(null);
   const [pending, setPending] = useState(false);
@@ -84,24 +98,5 @@ function EventCard({ event }) {
     </article>
   );
 }
-
-EventCard.propTypes = {
-  event: PropTypes.shape({
-    title: PropTypes.string.isRequired,
-    period: PropTypes.shape({
-      start: PropTypes.string,
-      end: PropTypes.string,
-      precision: PropTypes.oneOf(["day", "month"]),
-      ranges: PropTypes.arrayOf(
-        PropTypes.shape({
-          start: PropTypes.string.isRequired,
-          end: PropTypes.string,
-        })
-      ),
-    }),
-    result: PropTypes.string,
-    note: PropTypes.string,
-  }).isRequired,
-};
 
 export default EventCard;
